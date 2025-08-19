@@ -1,0 +1,592 @@
+.wheelComponent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+  border-radius: 15px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  margin: 20px;
+  max-width: 400px;
+  position: relative;
+  
+  // One Piece themed decorative elements
+  &::before {
+    content: '⚓';
+    position: absolute;
+    top: 10px;
+    left: 15px;
+    font-size: 1.2rem;
+    color: rgba(255, 255, 255, 0.3);
+  }
+  
+  &::after {
+    content: '🏴‍☠️';
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-size: 1.2rem;
+    color: rgba(255, 255, 255, 0.3);
+  }
+
+  .wheelHeader {
+    text-align: center;
+    margin-bottom: 20px;
+    
+    h3 {
+      color: #ffffff;
+      font-size: 1.5rem;
+      font-weight: bold;
+      margin: 0 0 10px 0;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    }
+    
+    .headerIndicators {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    
+    .subwheelIndicator {
+      background: #ff9800;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: bold;
+    }
+    
+    .luckIndicator {
+      background: linear-gradient(135deg, #9b59b6 0%, #e74c3c 100%);
+      color: white;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      animation: luckPulse 2s ease-in-out infinite alternate;
+      box-shadow: 0 0 10px rgba(155, 89, 182, 0.5);
+    }
+  }
+
+  .wheelContainer {
+    position: relative;
+    margin: 20px 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    
+    canvas {
+      transition: all 0.3s ease;
+    }
+  }
+
+  .wheelPointer {
+    pointer-events: none;
+  }
+
+  .wheelControls {
+    margin: 15px 0;
+    
+    .spinButton {
+      background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(238, 90, 36, 0.4);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-family: 'Pirata One', cursive;
+      position: relative;
+      overflow: hidden;
+      
+      // Pirate-themed shine effect
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+        transition: left 0.5s;
+      }
+      
+      &:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(238, 90, 36, 0.6);
+        background: linear-gradient(45deg, #ff5252, #d63031);
+        
+        &::before {
+          left: 100%;
+        }
+      }
+      
+      &:active:not(:disabled) {
+        transform: translateY(0);
+      }
+      
+      &:disabled {
+        background: #666;
+        cursor: not-allowed;
+        box-shadow: none;
+        opacity: 0.7;
+      }
+    }
+  }
+
+  .wheelResult {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 10px;
+    padding: 15px;
+    margin: 15px 0;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    min-width: 250px;
+    
+    .resultItem {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      
+      .resultIcon {
+        font-size: 1.5rem;
+      }
+      
+      .resultName {
+        font-weight: bold;
+        font-size: 1.1rem;
+        flex: 1;
+      }
+      
+      .resultRarity {
+        font-weight: bold;
+        font-size: 0.9rem;
+        padding: 2px 6px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.8);
+      }
+      
+      .resultProbability {
+        font-size: 0.9rem;
+        color: #666;
+        font-weight: bold;
+      }
+    }
+  }
+
+  .wheelInfo {
+    text-align: center;
+    color: #ffffff;
+    font-size: 0.9rem;
+    
+    p {
+      margin: 5px 0;
+    }
+    
+    .spinningIndicator {
+      color: #ffeb3b;
+      font-weight: bold;
+      animation: pulse 1s infinite;
+    }
+  }
+}
+
+@keyframes pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+
+// Rarity-specific styling
+.rarity-common { border-left: 4px solid #8B8B8B; }
+.rarity-uncommon { border-left: 4px solid #4CAF50; }
+.rarity-rare { border-left: 4px solid #2196F3; }
+.rarity-very-rare { border-left: 4px solid #9C27B0; }
+.rarity-epic { border-left: 4px solid #FF9800; }
+.rarity-legendary { border-left: 4px solid #F44336; }
+.rarity-mythic { border-left: 4px solid #FFD700; }
+// Luck mo
+difier specific styles
+.wheelComponent.luckActive {
+  background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #9b59b6 100%);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), 0 0 20px rgba(155, 89, 182, 0.3);
+  
+  .wheelContainer.wheelContainerEnhanced {
+    &::before {
+      content: '';
+      position: absolute;
+      top: -10px;
+      left: -10px;
+      right: -10px;
+      bottom: -10px;
+      background: conic-gradient(
+        from 0deg,
+        rgba(155, 89, 182, 0.3) 0deg,
+        rgba(231, 76, 60, 0.3) 90deg,
+        rgba(243, 156, 18, 0.3) 180deg,
+        rgba(52, 152, 219, 0.3) 270deg,
+        rgba(155, 89, 182, 0.3) 360deg
+      );
+      border-radius: 50%;
+      animation: luckRotate 4s linear infinite;
+      z-index: -1;
+    }
+  }
+  
+  .wheelInfo .luckBoostInfo {
+    color: #f39c12;
+    font-weight: bold;
+    background: rgba(243, 156, 18, 0.2);
+    padding: 4px 8px;
+    border-radius: 6px;
+    margin: 5px 0;
+  }
+}
+
+@keyframes luckPulse {
+  0% {
+    box-shadow: 0 0 10px rgba(155, 89, 182, 0.5);
+    transform: scale(1);
+  }
+  100% {
+    box-shadow: 0 0 20px rgba(155, 89, 182, 0.8);
+    transform: scale(1.05);
+  }
+}
+
+@keyframes luckRotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+// Enhanced visual effects for high luck modifiers
+.wheelComponent.luckActive .wheelContainer canvas {
+  animation: luckGlow 3s ease-in-out infinite alternate;
+}
+
+@keyframes luckGlow {
+  0% {
+    filter: brightness(1) saturate(1);
+  }
+  100% {
+    filter: brightness(1.1) saturate(1.2);
+  }
+}
+
+// Enhanced responsive design for mobile wheel spinning
+@media (max-width: 768px) {
+  .wheelComponent {
+    margin: 10px;
+    padding: 15px;
+    max-width: 350px;
+    
+    &::before,
+    &::after {
+      font-size: 1rem;
+      top: 8px;
+    }
+    
+    &::before {
+      left: 12px;
+    }
+    
+    &::after {
+      right: 12px;
+    }
+    
+    .wheelHeader {
+      margin-bottom: 15px;
+      
+      h3 {
+        font-size: 1.3rem;
+      }
+      
+      .headerIndicators {
+        gap: 8px;
+        
+        .subwheelIndicator,
+        .luckIndicator {
+          padding: 3px 6px;
+          font-size: 0.7rem;
+        }
+      }
+    }
+    
+    .wheelContainer {
+      margin: 15px 0;
+      
+      canvas {
+        max-width: 280px;
+        max-height: 280px;
+      }
+    }
+    
+    .wheelControls .spinButton {
+      padding: 10px 25px;
+      font-size: 1.1rem;
+    }
+    
+    .wheelResult {
+      min-width: 200px;
+      padding: 12px;
+      
+      .resultItem {
+        gap: 8px;
+        
+        .resultIcon {
+          font-size: 1.3rem;
+        }
+        
+        .resultName {
+          font-size: 1rem;
+        }
+        
+        .resultRarity {
+          font-size: 0.8rem;
+          padding: 1px 4px;
+        }
+        
+        .resultProbability {
+          font-size: 0.8rem;
+        }
+      }
+    }
+    
+    .wheelInfo {
+      font-size: 0.8rem;
+      
+      .luckBoostInfo {
+        padding: 3px 6px;
+        font-size: 0.7rem;
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .wheelComponent {
+    margin: 5px;
+    padding: 12px;
+    max-width: 320px;
+    
+    .wheelHeader h3 {
+      font-size: 1.2rem;
+    }
+    
+    .wheelContainer canvas {
+      max-width: 250px;
+      max-height: 250px;
+    }
+    
+    .wheelControls .spinButton {
+      padding: 8px 20px;
+      font-size: 1rem;
+    }
+    
+    .wheelResult {
+      min-width: 180px;
+      padding: 10px;
+      
+      .resultItem {
+        flex-direction: column;
+        text-align: center;
+        gap: 6px;
+        
+        .resultIcon {
+          font-size: 1.5rem;
+        }
+        
+        .resultName {
+          font-size: 0.9rem;
+        }
+      }
+    }
+  }
+}
+
+// Touch-friendly improvements for mobile spinning
+@media (hover: none) and (pointer: coarse) {
+  .wheelComponent {
+    .wheelControls .spinButton {
+      min-height: 48px; // Minimum touch target size
+      min-width: 120px;
+      
+      &:active {
+        background: linear-gradient(45deg, #d63031, #b71c1c);
+        transform: scale(0.98);
+      }
+    }
+    
+    .wheelContainer {
+      // Add touch feedback for wheel area
+      canvas {
+        transition: transform 0.1s ease;
+        
+        &:active {
+          transform: scale(0.98);
+        }
+      }
+    }
+  }
+}
+
+// High DPI display optimizations
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  .wheelComponent .wheelContainer canvas {
+    // Ensure crisp rendering on high DPI displays
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: crisp-edges;
+  }
+}
+
+// Error state styles
+.errorState {
+  border: 2px solid var(--op-red);
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.1) 0%, rgba(153, 27, 27, 0.1) 100%);
+  
+  &::before,
+  &::after {
+    color: rgba(220, 38, 38, 0.5);
+  }
+}
+
+.errorContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.errorIcon {
+  font-size: 3em;
+  color: var(--op-red);
+  text-shadow: 0 0 10px rgba(220, 38, 38, 0.5);
+  animation: errorPulse 2s ease-in-out infinite;
+}
+
+.errorMessage {
+  color: var(--op-light);
+  
+  strong {
+    color: var(--op-red);
+    font-size: 1.2em;
+    display: block;
+    margin-bottom: 8px;
+    font-family: 'Pirata One', cursive;
+  }
+  
+  p {
+    margin: 0;
+    font-size: 0.9em;
+    opacity: 0.8;
+    max-width: 300px;
+  }
+}
+
+.retryButton {
+  background: linear-gradient(135deg, var(--op-red) 0%, #991b1b 100%);
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'Pirata One', cursive;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  
+  &:hover {
+    background: linear-gradient(135deg, #991b1b 0%, #7f1d1d 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+  }
+  
+  &:focus {
+    outline: 2px solid var(--op-red);
+    outline-offset: 2px;
+  }
+  
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+@keyframes errorPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.8;
+  }
+}
+
+// Performance optimization styles
+.wheelComponent {
+  will-change: transform;
+  
+  &.luckActive {
+    will-change: transform, filter;
+  }
+}
+
+.wheelContainer {
+  contain: layout style paint;
+  
+  canvas {
+    will-change: transform;
+  }
+}
+
+// Mobile error state adjustments
+@media (max-width: 768px) {
+  .errorContainer {
+    padding: 30px 15px;
+  }
+  
+  .errorIcon {
+    font-size: 2.5em;
+  }
+  
+  .errorMessage {
+    strong {
+      font-size: 1.1em;
+    }
+    
+    p {
+      font-size: 0.8em;
+    }
+  }
+  
+  .retryButton {
+    padding: 8px 16px;
+    font-size: 0.9em;
+  }
+}
+
+@media (max-width: 480px) {
+  .errorContainer {
+    padding: 20px 10px;
+  }
+  
+  .errorIcon {
+    font-size: 2em;
+  }
+  
+  .errorMessage p {
+    max-width: 250px;
+  }
+}

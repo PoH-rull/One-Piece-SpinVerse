@@ -1,0 +1,473 @@
+// Loading States Styles for One Piece Spinverse
+
+.loadingOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  backdrop-filter: blur(4px);
+
+  &.small {
+    position: absolute;
+    background: rgba(0, 0, 0, 0.6);
+  }
+}
+
+.loadingContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 40px;
+  background: linear-gradient(135deg, var(--op-navy) 0%, var(--op-dark) 100%);
+  border-radius: 20px;
+  border: 2px solid var(--op-gold);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  max-width: 400px;
+  text-align: center;
+
+  .small & {
+    padding: 20px;
+    max-width: 300px;
+  }
+
+  .large & {
+    padding: 60px;
+    max-width: 500px;
+  }
+}
+
+// Spinner Animation
+.spinner {
+  position: relative;
+  
+  &.small {
+    width: 40px;
+    height: 40px;
+  }
+  
+  &.medium {
+    width: 60px;
+    height: 60px;
+  }
+  
+  &.large {
+    width: 80px;
+    height: 80px;
+  }
+}
+
+.spinnerInner {
+  width: 100%;
+  height: 100%;
+  border: 3px solid transparent;
+  border-top: 3px solid var(--op-gold);
+  border-right: 3px solid var(--op-gold);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: -3px;
+    left: -3px;
+    right: -3px;
+    bottom: -3px;
+    border: 2px solid transparent;
+    border-bottom: 2px solid var(--op-red);
+    border-left: 2px solid var(--op-red);
+    border-radius: 50%;
+    animation: spinReverse 1.5s linear infinite;
+  }
+}
+
+.spinnerIcon {
+  font-size: 1.5em;
+  color: var(--op-gold);
+  
+  .small & {
+    font-size: 1.2em;
+  }
+  
+  .large & {
+    font-size: 2em;
+  }
+}
+
+@keyframes spinReverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+// Wheel Loading Animation
+.wheelLoading {
+  position: relative;
+  
+  &.small {
+    width: 60px;
+    height: 60px;
+  }
+  
+  &.medium {
+    width: 80px;
+    height: 80px;
+  }
+  
+  &.large {
+    width: 100px;
+    height: 100px;
+  }
+}
+
+.wheelSpinner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  position: relative;
+  overflow: hidden;
+  border: 2px solid var(--op-gold);
+}
+
+.wheelSlice {
+  position: absolute;
+  width: 50%;
+  height: 50%;
+  transform-origin: 100% 100%;
+  
+  &:nth-child(1) { transform: rotate(0deg); }
+  &:nth-child(2) { transform: rotate(51.43deg); }
+  &:nth-child(3) { transform: rotate(102.86deg); }
+  &:nth-child(4) { transform: rotate(154.29deg); }
+  &:nth-child(5) { transform: rotate(205.71deg); }
+  &:nth-child(6) { transform: rotate(257.14deg); }
+  &:nth-child(7) { transform: rotate(308.57deg); }
+}
+
+.wheelPointer {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.2em;
+  z-index: 10;
+}
+
+// Character Loading Animation
+.characterLoading {
+  position: relative;
+  
+  &.small {
+    width: 60px;
+    height: 80px;
+  }
+  
+  &.medium {
+    width: 80px;
+    height: 100px;
+  }
+  
+  &.large {
+    width: 100px;
+    height: 120px;
+  }
+}
+
+.characterSilhouette {
+  font-size: 3em;
+  color: var(--op-gold);
+  text-shadow: 0 0 20px rgba(251, 191, 36, 0.5);
+  
+  .small & {
+    font-size: 2em;
+  }
+  
+  .large & {
+    font-size: 4em;
+  }
+}
+
+.characterEffects {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.characterParticle {
+  position: absolute;
+  font-size: 1.2em;
+  color: var(--op-gold);
+  
+  &:nth-child(1) { left: 10%; top: 20%; }
+  &:nth-child(2) { right: 10%; top: 30%; }
+  &:nth-child(3) { left: 20%; bottom: 30%; }
+  &:nth-child(4) { right: 20%; bottom: 20%; }
+  &:nth-child(5) { left: 50%; top: 10%; }
+}
+
+// Battle Loading Animation
+.battleLoading {
+  position: relative;
+  
+  &.small {
+    width: 120px;
+    height: 60px;
+  }
+  
+  &.medium {
+    width: 160px;
+    height: 80px;
+  }
+  
+  &.large {
+    width: 200px;
+    height: 100px;
+  }
+}
+
+.battleCharacters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+}
+
+.battleCharacter {
+  font-size: 2em;
+  color: var(--op-gold);
+  text-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+  
+  .small & {
+    font-size: 1.5em;
+  }
+  
+  .large & {
+    font-size: 2.5em;
+  }
+}
+
+.battleVs {
+  font-size: 1.5em;
+  color: var(--op-red);
+  text-shadow: 0 0 15px rgba(220, 38, 38, 0.7);
+  
+  .small & {
+    font-size: 1.2em;
+  }
+  
+  .large & {
+    font-size: 2em;
+  }
+}
+
+.battleEffects {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 2em;
+  color: var(--op-treasure);
+  z-index: -1;
+  
+  .small & {
+    font-size: 1.5em;
+  }
+  
+  .large & {
+    font-size: 2.5em;
+  }
+}
+
+// Progress Bar
+.progressContainer {
+  width: 100%;
+  
+  &.small {
+    max-width: 200px;
+  }
+  
+  &.medium {
+    max-width: 300px;
+  }
+  
+  &.large {
+    max-width: 400px;
+  }
+}
+
+.progressBar {
+  width: 100%;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+  border: 1px solid var(--op-gold);
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--op-gold) 0%, var(--op-treasure) 100%);
+  border-radius: 4px;
+  position: relative;
+  
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.3) 50%, transparent 100%);
+    animation: progressShine 2s ease-in-out infinite;
+  }
+}
+
+.progressShine {
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.4) 50%, transparent 100%);
+  animation: progressShine 2s ease-in-out infinite;
+}
+
+@keyframes progressShine {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+
+.progressText {
+  margin-top: 8px;
+  font-size: 0.9em;
+  color: var(--op-gold);
+  font-weight: bold;
+  text-align: center;
+}
+
+// Loading Message
+.loadingMessage {
+  font-size: 1.1em;
+  color: var(--op-light);
+  font-weight: 500;
+  text-align: center;
+  min-height: 1.5em;
+  
+  .small & {
+    font-size: 1em;
+  }
+  
+  .large & {
+    font-size: 1.3em;
+  }
+}
+
+// Loading Tips
+.loadingTips {
+  font-size: 0.9em;
+  color: var(--op-gold);
+  text-align: center;
+  font-style: italic;
+  margin-top: 10px;
+  
+  .small & {
+    font-size: 0.8em;
+    margin-top: 5px;
+  }
+  
+  .large & {
+    font-size: 1em;
+    margin-top: 15px;
+  }
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .loadingContent {
+    margin: 20px;
+    padding: 30px 20px;
+  }
+  
+  .loadingMessage {
+    font-size: 1em;
+  }
+  
+  .loadingTips {
+    font-size: 0.8em;
+  }
+}
+
+@media (max-width: 480px) {
+  .loadingContent {
+    margin: 10px;
+    padding: 20px 15px;
+  }
+  
+  .battleLoading.medium {
+    width: 120px;
+    height: 60px;
+  }
+  
+  .characterLoading.medium {
+    width: 60px;
+    height: 80px;
+  }
+  
+  .wheelLoading.medium {
+    width: 60px;
+    height: 60px;
+  }
+}
+
+// Accessibility
+@media (prefers-reduced-motion: reduce) {
+  .spinner,
+  .wheelSpinner,
+  .characterSilhouette,
+  .battleCharacter,
+  .battleVs,
+  .battleEffects,
+  .characterParticle {
+    animation: none !important;
+  }
+  
+  .progressShine {
+    animation: none !important;
+  }
+  
+  .progressFill::after {
+    animation: none !important;
+  }
+}
+
+// High contrast mode
+@media (prefers-contrast: high) {
+  .loadingContent {
+    background: #000000;
+    border-color: #ffffff;
+  }
+  
+  .loadingMessage {
+    color: #ffffff;
+  }
+  
+  .progressBar {
+    border-color: #ffffff;
+  }
+  
+  .progressFill {
+    background: #ffffff;
+  }
+}

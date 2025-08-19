@@ -1,0 +1,203 @@
+// Global One Piece themed styles
+@import url('https://fonts.googleapis.com/css2?family=Pirata+One&family=Creepster&family=Cinzel:wght@400;600;700&display=swap');
+
+// One Piece color palette
+:root {
+  --op-navy: #1e3a8a;
+  --op-gold: #fbbf24;
+  --op-red: #dc2626;
+  --op-ocean: #0ea5e9;
+  --op-treasure: #f59e0b;
+  --op-dark: #1f2937;
+  --op-light: #f9fafb;
+  --op-marine-blue: #1e40af;
+  --op-pirate-red: #dc2626;
+  --op-revolutionary-green: #059669;
+  --op-yonko-purple: #7c2d12;
+  
+  // Rarity colors with enhanced contrast
+  --rarity-common: #9ca3af;
+  --rarity-uncommon: #10b981;
+  --rarity-rare: #3b82f6;
+  --rarity-very-rare: #8b5cf6;
+  --rarity-epic: #f59e0b;
+  --rarity-legendary: #f97316;
+  --rarity-mythic: #fbbf24;
+  
+  // Animation durations
+  --animation-fast: 0.2s;
+  --animation-normal: 0.3s;
+  --animation-slow: 0.5s;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Arial', sans-serif;
+  background: linear-gradient(135deg, var(--op-ocean) 0%, var(--op-navy) 100%);
+  color: var(--op-light);
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+  
+  // One Piece themed background pattern
+  &::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: 
+      radial-gradient(circle at 20% 20%, rgba(251, 191, 36, 0.1) 1px, transparent 1px),
+      radial-gradient(circle at 80% 80%, rgba(220, 38, 38, 0.1) 1px, transparent 1px),
+      radial-gradient(circle at 40% 60%, rgba(14, 165, 233, 0.1) 1px, transparent 1px);
+    background-size: 50px 50px, 80px 80px, 60px 60px;
+    background-position: 0 0, 40px 40px, 20px 20px;
+    pointer-events: none;
+    z-index: -1;
+    animation: backgroundFloat 20s ease-in-out infinite;
+  }
+}
+
+@keyframes backgroundFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+// Typography classes
+.pirate-font {
+  font-family: 'Pirata One', cursive;
+}
+
+.creepy-font {
+  font-family: 'Creepster', cursive;
+}
+
+.elegant-font {
+  font-family: 'Cinzel', serif;
+}
+
+// Utility classes for One Piece theming
+.text-pirate {
+  color: var(--op-pirate-red);
+}
+
+.text-marine {
+  color: var(--op-marine-blue);
+}
+
+.text-revolutionary {
+  color: var(--op-revolutionary-green);
+}
+
+.text-gold {
+  color: var(--op-gold);
+}
+
+.bg-pirate {
+  background: linear-gradient(135deg, var(--op-pirate-red) 0%, #991b1b 100%);
+}
+
+.bg-marine {
+  background: linear-gradient(135deg, var(--op-marine-blue) 0%, #1e3a8a 100%);
+}
+
+.bg-revolutionary {
+  background: linear-gradient(135deg, var(--op-revolutionary-green) 0%, #047857 100%);
+}
+
+// Enhanced scrollbar styling
+::-webkit-scrollbar {
+  width: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--op-dark);
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, var(--op-gold) 0%, var(--op-treasure) 100%);
+  border-radius: 6px;
+  border: 2px solid var(--op-dark);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, var(--op-treasure) 0%, #d97706 100%);
+}
+
+// Selection styling
+::selection {
+  background: var(--op-gold);
+  color: var(--op-dark);
+}
+
+::-moz-selection {
+  background: var(--op-gold);
+  color: var(--op-dark);
+}
+
+// Focus styles for accessibility
+:focus-visible {
+  outline: 2px solid var(--op-gold);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+// Responsive typography
+@media (max-width: 768px) {
+  body {
+    font-size: 14px;
+  }
+  
+  .pirate-font {
+    letter-spacing: 0.5px;
+  }
+}
+
+@media (max-width: 480px) {
+  body {
+    font-size: 13px;
+    
+    &::before {
+      background-size: 30px 30px, 50px 50px, 40px 40px;
+    }
+  }
+}
+
+// High contrast mode support
+@media (prefers-contrast: high) {
+  :root {
+    --rarity-common: #ffffff;
+    --rarity-uncommon: #00ff00;
+    --rarity-rare: #0080ff;
+    --rarity-very-rare: #ff00ff;
+    --rarity-epic: #ffaa00;
+    --rarity-legendary: #ff4400;
+    --rarity-mythic: #ffff00;
+  }
+}
+
+// Reduced motion support
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  
+  body::before {
+    animation: none;
+  }
+}
