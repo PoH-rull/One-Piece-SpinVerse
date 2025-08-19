@@ -2,7 +2,7 @@ import React from 'react';
 import BattleSystem from '../components/Battle/BattleSystem';
 import { OnePieceCharacter } from '../types/character';
 import { RarityTier } from '../types/core';
-import { saveCharacter } from '../utils/characterStorage';
+import { addCharacterToCollection } from '../utils/characterStorage';
 
 // Example characters for battle system demonstration
 const createExampleCharacters = (): OnePieceCharacter[] => {
@@ -137,7 +137,7 @@ const BattleSystemExample: React.FC = () => {
     
     // Save characters to storage so BattleSystem can load them
     characters.forEach(character => {
-      saveCharacter(character);
+      addCharacterToCollection(character);
     });
     
     setCharactersCreated(true);

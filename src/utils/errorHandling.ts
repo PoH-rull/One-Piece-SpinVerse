@@ -1,6 +1,8 @@
 // Comprehensive error handling for One Piece Spinverse
 
-import { WheelItem, OnePieceCharacter, RarityTier } from '../types/core';
+import { WheelItem, RarityTier } from '../types/core';
+import { OnePieceCharacter } from '../types/character';
+import { OnePiecePerformanceMonitor, GracefulDegradation } from './performanceOptimization';
 
 /**
  * Custom error classes for specific error types
@@ -524,202 +526,384 @@ export const AdvancedOnePieceLoreValidator = {
 };
 
 /**
- * Performance monitoring with One Piece specific metrics
+ * Enhanced error recovery system
  */
-export class OnePiecePerformanceMonitor extends PerformanceMonitor {
-  private static wheelSpinTimes: number[] = [];
-  private static characterGenerationTimes: number[] = [];
-  private static battleCalculationTimes: number[] = [];
+export class ErrorRecoverySystem {
+  private static recoveryStrategies = new Map<string, () => void>();
+  private static maxRetries = 3;
+  private static retryCount = new Map<string, number>();
 
   /**
-   * Monitor wheel spinning performance
+   * Register a recovery strategy for a specific error type
    */
-  static monitorWheelSpin(duration: number): void {
-    this.wheelSpinTimes.push(duration);
-    if (this.wheelSpinTimes.length > 50) {
-      this.wheelSpinTimes.shift();
+  static registerRecoveryStrategy(errorType: string, strategy: () => void): void {
+    this.recoveryStrategies.set(errorType, strategy);
+  }
+
+  /**
+   * Attempt to recover from an error
+   */
+  static attemptRecovery(error: Error): boolean {
+    const errorType = error.name;
+    const strategy = this.recoveryStrategies.get(errorType);
+    
+    if (!strategy) return false;
+
+    const currentRetries = this.retryCount.get(errorType) || 0;
+    if (currentRetries >= this.maxRetries) {
+      console.error(`Max retries exceeded for error type: ${errorType}`);
+      return false;
     }
 
-    if (duration > 100) { // Wheel spins should complete within 100ms
-      const error = new PerformanceError(
-        `Wheel spin took ${duration.toFixed(2)}ms, exceeding acceptable limit`,
-        'wheel_spin',
-        duration
-      );
-      ErrorLogger.logError(error);
+    try {
+      strategy();
+      this.retryCount.set(errorType, currentRetries + 1);
+      console.info(`Recovery attempted for ${errorType}, retry ${currentRetries + 1}`);
+      return true;
+    } catch (recoveryError) {
+      console.error('Recovery strategy failed:', recoveryError);
+      return false;
     }
   }
 
   /**
-   * Monitor character generation performance
+   * Reset retry count for successful operations
    */
-  static monitorCharacterGeneration(duration: number): void {
-    this.characterGenerationTimes.push(duration);
-    if (this.characterGenerationTimes.length > 20) {
-      this.characterGenerationTimes.shift();
-    }
-
-    if (duration > 500) { // Character generation should complete within 500ms
-      const error = new PerformanceError(
-        `Character generation took ${duration.toFixed(2)}ms, exceeding acceptable limit`,
-        'character_generation',
-        duration
-      );
-      ErrorLogger.logError(error);
-    }
-  }
-
-  /**
-   * Monitor battle calculation performance
-   */
-  static monitorBattleCalculation(duration: number): void {
-    this.battleCalculationTimes.push(duration);
-    if (this.battleCalculationTimes.length > 30) {
-      this.battleCalculationTimes.shift();
-    }
-
-    if (duration > 200) { // Battle calculations should complete within 200ms
-      const error = new PerformanceError(
-        `Battle calculation took ${duration.toFixed(2)}ms, exceeding acceptable limit`,
-        'battle_calculation',
-        duration
-      );
-      ErrorLogger.logError(error);
-    }
-  }
-
-  /**
-   * Get One Piece specific performance report
-   */
-  static getOnePiecePerformanceReport(): {
-    wheelSpins: { average: number; samples: number };
-    characterGeneration: { average: number; samples: number };
-    battleCalculations: { average: number; samples: number };
-  } {
-    const avgWheelSpin = this.wheelSpinTimes.length > 0 
-      ? this.wheelSpinTimes.reduce((sum, time) => sum + time, 0) / this.wheelSpinTimes.length 
-      : 0;
-
-    const avgCharacterGen = this.characterGenerationTimes.length > 0
-      ? this.characterGenerationTimes.reduce((sum, time) => sum + time, 0) / this.characterGenerationTimes.length
-      : 0;
-
-    const avgBattleCalc = this.battleCalculationTimes.length > 0
-      ? this.battleCalculationTimes.reduce((sum, time) => sum + time, 0) / this.battleCalculationTimes.length
-      : 0;
-
-    return {
-      wheelSpins: { average: avgWheelSpin, samples: this.wheelSpinTimes.length },
-      characterGeneration: { average: avgCharacterGen, samples: this.characterGenerationTimes.length },
-      battleCalculations: { average: avgBattleCalc, samples: this.battleCalculationTimes.length }
-    };
+  static resetRetryCount(errorType: string): void {
+    this.retryCount.delete(errorType);
   }
 }
 
 /**
- * Graceful degradation for low-performance devices
+ * Enhanced One Piece lore validation with edge case handling
  */
-export class GracefulDegradation {
-  private static performanceLevel: 'high' | 'medium' | 'low' = 'high';
-  private static frameDropCount = 0;
-
+export const ComprehensiveOnePieceLoreValidator = {
   /**
-   * Detect device performance level
+   * Validate character combinations with detailed feedback
    */
-  static detectPerformanceLevel(): 'high' | 'medium' | 'low' {
-    const canvas = document.createElement('canvas');
-    const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-    
-    // Check for WebGL support
-    if (!gl) {
-      this.performanceLevel = 'low';
-      return 'low';
-    }
-
-    // Check device memory (if available)
-    const deviceMemory = (navigator as any).deviceMemory;
-    if (deviceMemory && deviceMemory < 4) {
-      this.performanceLevel = 'medium';
-      return 'medium';
-    }
-
-    // Check hardware concurrency
-    if (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4) {
-      this.performanceLevel = 'medium';
-      return 'medium';
-    }
-
-    return 'high';
-  }
-
-  /**
-   * Adjust effects based on performance level
-   */
-  static getOptimizedEffectSettings(): {
-    particleCount: number;
-    animationDuration: number;
-    enableGlow: boolean;
-    enableLightning: boolean;
-    maxSimultaneousEffects: number;
+  validateCharacterCombination(character: Partial<OnePieceCharacter>): {
+    isValid: boolean;
+    warnings: string[];
+    errors: string[];
+    suggestions: string[];
   } {
-    const settings = {
-      high: {
-        particleCount: 30,
-        animationDuration: 2000,
-        enableGlow: true,
-        enableLightning: true,
-        maxSimultaneousEffects: 5
-      },
-      medium: {
-        particleCount: 15,
-        animationDuration: 1500,
-        enableGlow: true,
-        enableLightning: false,
-        maxSimultaneousEffects: 3
-      },
-      low: {
-        particleCount: 5,
-        animationDuration: 1000,
-        enableGlow: false,
-        enableLightning: false,
-        maxSimultaneousEffects: 1
-      }
+    const result = {
+      isValid: true,
+      warnings: [] as string[],
+      errors: [] as string[],
+      suggestions: [] as string[]
     };
 
-    return settings[this.performanceLevel];
-  }
+    try {
+      // Basic validation first
+      OnePieceLoreValidator.validateCharacter(character);
+
+      // Advanced lore validation
+      this.validateRacialAbilities(character, result);
+      this.validateDevilFruitLogic(character, result);
+      this.validateHakiProgression(character, result);
+      this.validatePowerScaling(character, result);
+      this.validateAllegianceLogic(character, result);
+      this.validateGeographicalLogic(character, result);
+
+    } catch (error) {
+      result.isValid = false;
+      result.errors.push((error as Error).message);
+    }
+
+    return result;
+  },
 
   /**
-   * Monitor frame drops and adjust performance level
+   * Validate racial abilities and characteristics
    */
-  static monitorFrameRate(frameTime: number): void {
-    if (frameTime > 20) { // Dropped below 50fps
-      this.frameDropCount++;
-      
-      if (this.frameDropCount > 10 && this.performanceLevel === 'high') {
-        this.performanceLevel = 'medium';
-        console.warn('Performance degraded to medium level due to frame drops');
-      } else if (this.frameDropCount > 20 && this.performanceLevel === 'medium') {
-        this.performanceLevel = 'low';
-        console.warn('Performance degraded to low level due to frame drops');
+  validateRacialAbilities(character: Partial<OnePieceCharacter>, result: any): void {
+    if (!character.race?.mainRace) return;
+
+    const race = character.race.mainRace.name;
+    const stats = character.stats;
+
+    switch (race) {
+      case 'Fishman':
+        if (stats?.strength?.tier && stats.strength.tier < 3) {
+          result.warnings.push('Fishmen typically have above-average strength (Tier 3+)');
+          result.suggestions.push('Consider increasing strength stat for authentic Fishman character');
+        }
+        if (character.birthplace?.name && !['Fish-Man Island', 'Grand Line', 'New World'].includes(character.birthplace.name)) {
+          result.warnings.push('Most Fishmen are born in Fish-Man Island or underwater locations');
+        }
+        break;
+
+      case 'Mink':
+        if (!character.fightingStyle?.name?.includes('Electro') && Math.random() > 0.3) {
+          result.suggestions.push('Minks naturally possess Electro abilities - consider adding to fighting style');
+        }
+        if (character.birthplace?.name !== 'Zou' && Math.random() > 0.2) {
+          result.warnings.push('Most Minks are from Zou, the elephant island');
+        }
+        break;
+
+      case 'Giant':
+        if (stats?.strength?.tier && stats.strength.tier < 4) {
+          result.warnings.push('Giants typically have exceptional strength (Tier 4+)');
+        }
+        if (stats?.speed?.tier && stats.speed.tier > 3) {
+          result.warnings.push('Giants are typically slower due to their size');
+        }
+        if (character.birthplace?.name !== 'Elbaf' && Math.random() > 0.4) {
+          result.suggestions.push('Consider Elbaf as birthplace for authentic Giant character');
+        }
+        break;
+
+      case 'Lunarian':
+        if (character.devilFruit?.hasFruit) {
+          result.warnings.push('Lunarians rarely possess Devil Fruits due to their natural fire abilities');
+        }
+        if (stats?.endurance?.tier && stats.endurance.tier < 5) {
+          result.suggestions.push('Lunarians have exceptional durability - consider higher endurance');
+        }
+        break;
+
+      case 'Sky Islander':
+        if (character.birthplace?.name && !['Skypiea', 'Sky Island'].includes(character.birthplace.name)) {
+          result.warnings.push('Sky Islanders are typically from sky islands like Skypiea');
+        }
+        break;
+    }
+  },
+
+  /**
+   * Validate Devil Fruit logic and combinations
+   */
+  validateDevilFruitLogic(character: Partial<OnePieceCharacter>, result: any): void {
+    if (!character.devilFruit?.hasFruit) return;
+
+    const fruit = character.devilFruit;
+    const stats = character.stats;
+
+    // Logia validation
+    if (fruit.type === 'Logia') {
+      if (stats?.battleIQ?.tier && stats.battleIQ.tier < 4) {
+        result.suggestions.push('Logia users typically need high Battle IQ to master their intangibility');
       }
-    } else {
-      // Reset frame drop count on good performance
-      this.frameDropCount = Math.max(0, this.frameDropCount - 1);
+      if (character.haki?.armament?.level && character.haki.armament.level < 3) {
+        result.suggestions.push('Experienced Logia users often have strong Armament Haki');
+      }
+    }
+
+    // Zoan validation
+    if (fruit.type?.includes('Zoan')) {
+      if (stats?.strength?.tier && stats.strength.tier < 3) {
+        result.suggestions.push('Zoan users typically gain enhanced physical abilities');
+      }
+      if (stats?.endurance?.tier && stats.endurance.tier < 3) {
+        result.suggestions.push('Zoan users typically have enhanced recovery and durability');
+      }
+    }
+
+    // Mythical Zoan validation
+    if (fruit.type === 'Mythical Zoan') {
+      if (character.bounty && character.bounty < 500000000) {
+        result.warnings.push('Mythical Zoan users typically have very high bounties (500M+ Berry)');
+      }
+      if (character.haki?.conquerors?.level === 0) {
+        result.suggestions.push('Mythical Zoan users often possess Conqueror\'s Haki');
+      }
+    }
+
+    // Awakening validation
+    if (fruit.awakened) {
+      const avgStatTier = stats ? Object.values(stats).reduce((sum, stat) => {
+        return sum + (stat && typeof stat === 'object' && 'tier' in stat ? stat.tier : 0);
+      }, 0) / 6 : 0;
+
+      if (avgStatTier < 5) {
+        result.errors.push('Devil Fruit awakening requires exceptional mastery (average stat tier 5+)');
+      }
+      if (character.bounty && character.bounty < 1000000000) {
+        result.warnings.push('Awakened Devil Fruit users typically have bounties over 1 billion Berry');
+      }
+    }
+  },
+
+  /**
+   * Validate Haki progression and logic
+   */
+  validateHakiProgression(character: Partial<OnePieceCharacter>, result: any): void {
+    if (!character.haki) return;
+
+    const haki = character.haki;
+    const stats = character.stats;
+
+    // Conqueror's Haki validation
+    if (haki.conquerors && haki.conquerors.level > 0) {
+      if (character.willOfD !== true && Math.random() > 0.7) {
+        result.suggestions.push('Conqueror\'s Haki users often carry the Will of D.');
+      }
+      if (character.bounty && character.bounty < 100000000) {
+        result.warnings.push('Conqueror\'s Haki users typically have significant bounties (100M+ Berry)');
+      }
+      if (stats?.battleIQ?.tier && stats.battleIQ.tier < 4) {
+        result.suggestions.push('Conqueror\'s Haki users typically have high Battle IQ');
+      }
+    }
+
+    // Advanced Haki validation
+    if (haki.observation.level >= 4 || haki.armament.level >= 4) {
+      if (character.allegiance?.name === 'Marine' && character.bounty && character.bounty > 0) {
+        result.errors.push('Marines cannot have bounties - they issue bounties to pirates');
+      }
+    }
+
+    // Haki progression logic
+    if (haki.conquerors && haki.conquerors.level > haki.observation.level + 2) {
+      result.warnings.push('Conqueror\'s Haki mastery typically develops alongside Observation Haki');
+    }
+  },
+
+  /**
+   * Validate power scaling consistency
+   */
+  validatePowerScaling(character: Partial<OnePieceCharacter>, result: any): void {
+    if (!character.stats || !character.bounty) return;
+
+    const avgStatTier = Object.values(character.stats).reduce((sum, stat) => {
+      return sum + (stat && typeof stat === 'object' && 'tier' in stat ? stat.tier : 0);
+    }, 0) / 6;
+
+    // Bounty vs stats correlation
+    const expectedBountyRanges = {
+      1: [0, 10000000], // 0-10M
+      2: [5000000, 50000000], // 5-50M
+      3: [30000000, 100000000], // 30-100M
+      4: [80000000, 300000000], // 80-300M
+      5: [200000000, 800000000], // 200-800M
+      6: [500000000, 2000000000], // 500M-2B
+      7: [1000000000, 5000000000] // 1-5B+
+    };
+
+    const tierRange = expectedBountyRanges[Math.round(avgStatTier) as keyof typeof expectedBountyRanges];
+    if (tierRange && (character.bounty < tierRange[0] || character.bounty > tierRange[1])) {
+      result.warnings.push(`Bounty ${character.bounty.toLocaleString()} Berry seems inconsistent with average stat tier ${avgStatTier.toFixed(1)}`);
+    }
+
+    // High-tier character validation
+    if (avgStatTier >= 6) {
+      if (!character.haki?.conquerors || character.haki.conquerors.level < 3) {
+        result.suggestions.push('God-tier characters (Tier 6+) typically possess advanced Conqueror\'s Haki');
+      }
+      if (!character.devilFruit?.hasFruit && Math.random() > 0.6) {
+        result.suggestions.push('Consider adding a powerful Devil Fruit for god-tier character');
+      }
+    }
+  },
+
+  /**
+   * Validate allegiance logic
+   */
+  validateAllegianceLogic(character: Partial<OnePieceCharacter>, result: any): void {
+    if (!character.allegiance) return;
+
+    const allegiance = character.allegiance.name;
+
+    switch (allegiance) {
+      case 'Marine':
+        if (character.bounty && character.bounty > 0) {
+          result.errors.push('Marines cannot have bounties - they issue bounties to criminals');
+        }
+        if (character.goal?.name?.includes('Pirate King')) {
+          result.errors.push('Marines cannot aspire to become Pirate King');
+        }
+        break;
+
+      case 'Revolutionary Army':
+        if (character.goal?.name?.includes('Marine') && !character.goal.name.includes('overthrow')) {
+          result.warnings.push('Revolutionary Army members typically oppose the Marines');
+        }
+        break;
+
+      case 'Pirate':
+        if (character.bounty === 0) {
+          result.suggestions.push('Pirates typically have bounties unless they\'re very new or inactive');
+        }
+        break;
+
+      case 'Yonko Officer':
+        if (character.bounty && character.bounty < 300000000) {
+          result.warnings.push('Yonko officers typically have bounties over 300M Berry');
+        }
+        if (!character.haki?.armament || character.haki.armament.level < 3) {
+          result.suggestions.push('Yonko officers typically have strong Armament Haki');
+        }
+        break;
+    }
+  },
+
+  /**
+   * Validate geographical and cultural logic
+   */
+  validateGeographicalLogic(character: Partial<OnePieceCharacter>, result: any): void {
+    if (!character.birthplace) return;
+
+    const birthplace = character.birthplace.name;
+    const allegiance = character.allegiance?.name;
+
+    // East Blue validation
+    if (birthplace === 'East Blue') {
+      if (character.bounty && character.bounty > 100000000 && allegiance === 'Pirate') {
+        result.suggestions.push('East Blue is known as the weakest sea - high bounties are rare there');
+      }
+    }
+
+    // New World validation
+    if (birthplace === 'New World') {
+      if (character.bounty && character.bounty < 100000000 && allegiance === 'Pirate') {
+        result.warnings.push('New World pirates typically have bounties over 100M Berry');
+      }
+      if (!character.haki?.observation || character.haki.observation.level < 2) {
+        result.suggestions.push('New World survival typically requires at least basic Haki');
+      }
+    }
+
+    // Wano validation
+    if (birthplace === 'Wano Country') {
+      if (character.fightingStyle?.name && !character.fightingStyle.name.includes('Sword')) {
+        result.suggestions.push('Wano natives often practice swordsmanship');
+      }
     }
   }
-}
+};
 
 /**
  * Global error handler setup with One Piece specific handling
  */
 export function setupGlobalErrorHandling(): void {
+  // Register recovery strategies
+  ErrorRecoverySystem.registerRecoveryStrategy('WheelConfigurationError', () => {
+    console.info('Attempting to reload wheel configuration...');
+    // Could trigger a wheel configuration reload
+  });
+
+  ErrorRecoverySystem.registerRecoveryStrategy('CharacterGenerationError', () => {
+    console.info('Attempting to reset character generation state...');
+    // Could clear character generation state
+  });
+
+  ErrorRecoverySystem.registerRecoveryStrategy('PerformanceError', () => {
+    console.info('Attempting to reduce visual effects for better performance...');
+    // Could reduce animation complexity
+  });
+
   // Handle unhandled promise rejections
   window.addEventListener('unhandledrejection', (event) => {
-    ErrorLogger.logError(
-      new Error(`Unhandled Promise Rejection: ${event.reason}`),
-      { type: 'unhandled_promise_rejection', reason: event.reason }
-    );
+    const error = new Error(`Unhandled Promise Rejection: ${event.reason}`);
+    ErrorLogger.logError(error, { type: 'unhandled_promise_rejection', reason: event.reason });
+    
+    // Attempt recovery
+    if (!ErrorRecoverySystem.attemptRecovery(error)) {
+      // Show user-friendly error message
+      console.error('An unexpected error occurred. Please refresh the page if issues persist.');
+    }
     
     // Prevent default browser behavior for better UX
     event.preventDefault();
@@ -727,24 +911,28 @@ export function setupGlobalErrorHandling(): void {
 
   // Handle uncaught errors
   window.addEventListener('error', (event) => {
-    ErrorLogger.logError(
-      new Error(`Uncaught Error: ${event.message}`),
-      {
-        type: 'uncaught_error',
-        filename: event.filename,
-        lineno: event.lineno,
-        colno: event.colno
-      }
-    );
+    const error = new Error(`Uncaught Error: ${event.message}`);
+    ErrorLogger.logError(error, {
+      type: 'uncaught_error',
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno
+    });
+
+    // Attempt recovery
+    ErrorRecoverySystem.attemptRecovery(error);
   });
 
   // Handle resource loading errors
   window.addEventListener('error', (event) => {
     if (event.target && event.target !== window) {
-      ErrorLogger.logError(
-        new Error(`Resource loading error: ${(event.target as any).src || 'Unknown resource'}`),
-        { type: 'resource_error', target: event.target }
-      );
+      const error = new Error(`Resource loading error: ${(event.target as any).src || 'Unknown resource'}`);
+      ErrorLogger.logError(error, { type: 'resource_error', target: event.target });
+      
+      // For resource errors, we might want to retry loading or use fallbacks
+      if ((event.target as any).src) {
+        console.warn(`Failed to load resource: ${(event.target as any).src}`);
+      }
     }
   }, true);
 
@@ -758,12 +946,32 @@ export function setupGlobalErrorHandling(): void {
     // Log performance warnings if needed
     if (report.wheelSpins.average > 50) {
       console.warn('Wheel spin performance degraded:', report.wheelSpins);
+      const perfError = new PerformanceError('Wheel spin performance degraded', 'wheel_spin', report.wheelSpins.average);
+      ErrorRecoverySystem.attemptRecovery(perfError);
     }
     if (report.characterGeneration.average > 300) {
       console.warn('Character generation performance degraded:', report.characterGeneration);
+      const perfError = new PerformanceError('Character generation performance degraded', 'character_generation', report.characterGeneration.average);
+      ErrorRecoverySystem.attemptRecovery(perfError);
     }
     if (report.battleCalculations.average > 150) {
       console.warn('Battle calculation performance degraded:', report.battleCalculations);
+      const perfError = new PerformanceError('Battle calculation performance degraded', 'battle_calculation', report.battleCalculations.average);
+      ErrorRecoverySystem.attemptRecovery(perfError);
     }
   }, 30000); // Check every 30 seconds
+
+  // Set up memory usage monitoring
+  if ('memory' in performance) {
+    setInterval(() => {
+      const memory = (performance as any).memory;
+      if (memory.usedJSHeapSize > memory.jsHeapSizeLimit * 0.9) {
+        console.warn('High memory usage detected, consider clearing caches');
+        // Clear memory pools if available
+        console.warn('High memory usage detected, consider refreshing the page');
+      }
+    }, 60000); // Check every minute
+  }
+
+  console.info('One Piece Spinverse error handling system initialized');
 }

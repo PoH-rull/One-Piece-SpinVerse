@@ -120,7 +120,7 @@ export const personalityWheelConfig: WheelConfig = {
       id: 'charismatic',
       name: 'Charismatic',
       rarity: RarityTier.VERY_RARE,
-      probability: 2.5,
+      probability: 3.5,
       icon: '✨',
       color: '#FFD700',
       powerLevel: 3

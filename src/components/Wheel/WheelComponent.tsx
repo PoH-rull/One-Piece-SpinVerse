@@ -21,6 +21,7 @@ export interface WheelProps {
   hasSubwheel?: boolean;
   size?: number;
   onSpinStart?: () => void;
+  autoSpin?: boolean;
 }
 
 interface WheelSlice {
@@ -39,15 +40,18 @@ const WheelComponent: React.FC<WheelProps> = ({
   category,
   hasSubwheel = false,
   size = 300,
-  onSpinStart
+  onSpinStart,
+  autoSpin = false
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [slices, setSlices] = useState<WheelSlice[]>([]);
   const [selectedSlice, setSelectedSlice] = useState<WheelSlice | null>(null);
-  const [currentRotation, setCurrentRotation] = useState(0);
+  const [currentRotation, setCurrentRotation] = useState(0); // In radians for internal calculations
   const [internalSpinning, setInternalSpinning] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showResultPopup, setShowResultPopup] = useState(false);
+  const autoSpinTriggeredRef = useRef(false);
   const controls = useAnimation();
   
   // Use luck modifier from context if not provided as prop
@@ -91,7 +95,8 @@ const WheelComponent: React.FC<WheelProps> = ({
 
   // Get rarity-based color using optimized function
   const getRarityColor = useCallback((rarity: string): string => {
-    return optimizedWheelOperations.getRarityColor(rarity);
+    const colorObj = optimizedWheelOperations.getRarityColor(rarity);
+    return colorObj.primary;
   }, []);
 
   // Get darker shade for slice borders
@@ -107,21 +112,23 @@ const WheelComponent: React.FC<WheelProps> = ({
 
   // Calculate the angle where the wheel should stop based on selected result
   const calculateStopAngle = useCallback((targetSlice: WheelSlice): number => {
-    // We want the pointer (at top, 0 degrees) to point to the center of the target slice
-    // The pointer is at 0 degrees (top), so we need to rotate the wheel so that
-    // the target slice's center is at 0 degrees (accounting for current rotation)
-    const targetAngle = targetSlice.centerAngle;
+    // The pointer is at the top (12 o'clock position)
+    // Canvas angles start at 3 o'clock (0 radians) and go clockwise
+    // To align the target slice center with the pointer, we need to calculate the rotation
     
-    // Calculate how much we need to rotate to get the target slice to the top
-    // We add extra rotations (3-5 full rotations) for dramatic effect
+    // Convert target angle to degrees and adjust for pointer position
+    const targetAngleDegrees = (targetSlice.centerAngle * 180) / Math.PI;
+    
+    // Add extra rotations (3-5 full rotations) for dramatic effect
     const extraRotations = 3 + Math.random() * 2; // 3-5 full rotations
-    const fullRotations = extraRotations * 2 * Math.PI;
+    const fullRotationsDegrees = extraRotations * 360;
     
-    // The final angle should position the target slice at the top (0 degrees)
-    // Since we're rotating the wheel, we need to rotate by the negative of the target angle
-    const finalAngle = fullRotations - targetAngle;
+    // Calculate rotation needed to bring target slice to top (90 degrees in canvas coordinates)
+    // We want: currentRotation + finalAngle = position where target slice is at 90 degrees (top)
+    const pointerPosition = 90; // Top of wheel in degrees
+    const finalAngleDegrees = fullRotationsDegrees + (pointerPosition - targetAngleDegrees);
     
-    return finalAngle;
+    return finalAngleDegrees;
   }, []);
 
   // Spin the wheel with animation and error handling
@@ -164,7 +171,8 @@ const WheelComponent: React.FC<WheelProps> = ({
 
       // Calculate the stop angle
       const stopAngle = calculateStopAngle(targetSlice);
-      const finalRotation = currentRotation + stopAngle;
+      const currentRotationDegrees = (currentRotation * 180) / Math.PI;
+      const finalRotation = currentRotationDegrees + stopAngle;
 
       setIsLoading(false);
 
@@ -179,9 +187,15 @@ const WheelComponent: React.FC<WheelProps> = ({
       });
 
       // Update state after animation completes
-      setCurrentRotation(finalRotation % (2 * Math.PI));
+      setCurrentRotation((finalRotation % 360) * Math.PI / 180); // Convert back to radians for internal state
       setSelectedSlice(targetSlice);
       setInternalSpinning(false);
+
+      // Show result popup for 2 seconds
+      setShowResultPopup(true);
+      setTimeout(() => {
+        setShowResultPopup(false);
+      }, 2000);
 
       // Play rarity-based sound effect
       safeExecute(
@@ -211,10 +225,12 @@ const WheelComponent: React.FC<WheelProps> = ({
         }, 500);
       }
 
-      // Call completion callback
-      if (onSpinComplete) {
-        onSpinComplete(selectedResult);
-      }
+      // Call completion callback after a short delay to let popup show
+      setTimeout(() => {
+        if (onSpinComplete) {
+          onSpinComplete(selectedResult);
+        }
+      }, 2100); // Slightly after popup disappears
 
       const duration = endMeasurement();
       checkPerformance('wheelSpin', duration, 5000); // 5 second limit for complete spin
@@ -311,26 +327,35 @@ const WheelComponent: React.FC<WheelProps> = ({
       const sliceAngle = endAngle - startAngle;
       const isSelected = selectedSlice === slice && !internalSpinning;
       
-      // Only show text if slice is large enough (more than 0.2 radians)
-      if (sliceAngle > 0.2) {
-        const textRadius = radius * 0.7;
-        const textX = centerX + Math.cos(centerAngle - Math.PI / 2) * textRadius;
-        const textY = centerY + Math.sin(centerAngle - Math.PI / 2) * textRadius;
+      // Only show text if slice is large enough (more than 0.15 radians)
+      if (sliceAngle > 0.15) {
+        const textRadius = radius * 0.65;
+        const textX = centerX + Math.cos(centerAngle) * textRadius;
+        const textY = centerY + Math.sin(centerAngle) * textRadius;
         
         ctx.save();
         ctx.translate(textX, textY);
-        ctx.rotate(centerAngle - Math.PI / 2);
         
-        // Make selected text more prominent
-        ctx.fillStyle = isSelected ? '#FFD700' : '#000000';
-        ctx.font = isSelected ? 'bold 14px Arial' : 'bold 12px Arial';
+        // Rotate text to be readable (always upright or slightly angled)
+        let textRotation = centerAngle;
+        if (textRotation > Math.PI / 2 && textRotation < (3 * Math.PI) / 2) {
+          // Flip text if it would be upside down
+          textRotation += Math.PI;
+        }
+        ctx.rotate(textRotation);
+        
+        // Better text styling with high contrast
+        const fontSize = Math.max(10, Math.min(14, sliceAngle * 20)); // Dynamic font size based on slice size
+        ctx.font = `bold ${fontSize}px Arial, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         
-        // Draw text with outline for better visibility
-        ctx.strokeStyle = isSelected ? '#000000' : '#FFFFFF';
-        ctx.lineWidth = isSelected ? 2 : 3;
+        // Always use white text with black outline for maximum visibility
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 3;
         ctx.strokeText(item.name, 0, 0);
+        
+        ctx.fillStyle = isSelected ? '#FFD700' : '#FFFFFF';
         ctx.fillText(item.name, 0, 0);
         
         ctx.restore();
@@ -358,6 +383,26 @@ const WheelComponent: React.FC<WheelProps> = ({
   useEffect(() => {
     optimizedWheelOperations.throttledRender(renderWheel);
   }, [renderWheel]);
+
+  // Auto-spin effect
+  useEffect(() => {
+    if (autoSpin && !internalSpinning && !isSpinning && items.length > 0 && !selectedSlice && !autoSpinTriggeredRef.current) {
+      // Auto-spin after a short delay when wheel loads, but only if no result yet
+      autoSpinTriggeredRef.current = true;
+      const timer = setTimeout(() => {
+        if (!internalSpinning && !isSpinning) { // Double-check before spinning
+          spinWheel();
+        }
+      }, 1500); // 1.5 second delay before auto-spin
+      
+      return () => clearTimeout(timer);
+    }
+  }, [autoSpin, internalSpinning, isSpinning, items.length, selectedSlice, spinWheel]);
+
+  // Reset auto-spin trigger when wheel changes
+  useEffect(() => {
+    autoSpinTriggeredRef.current = false;
+  }, [wheelId]);
 
   // Handle spin button click
   const handleSpinClick = useCallback(() => {
@@ -446,16 +491,16 @@ const WheelComponent: React.FC<WheelProps> = ({
           className={styles.wheelPointer}
           style={{
             position: 'absolute',
-            top: '10px',
+            top: '5px',
             left: '50%',
             transform: 'translateX(-50%)',
             width: '0',
             height: '0',
-            borderLeft: '10px solid transparent',
-            borderRight: '10px solid transparent',
-            borderTop: '20px solid #FF0000',
+            borderLeft: '12px solid transparent',
+            borderRight: '12px solid transparent',
+            borderTop: '25px solid #FFD700',
             zIndex: 10,
-            filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.3))'
+            filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.5))'
           }}
         />
       </div>
@@ -488,6 +533,27 @@ const WheelComponent: React.FC<WheelProps> = ({
             </div>
           </div>
         </VisualEffects>
+      )}
+
+      {/* Result Popup - shows for 2 seconds after spin */}
+      {showResultPopup && selectedSlice && (
+        <motion.div
+          className={styles.resultPopup}
+          initial={{ scale: 0, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          exit={{ scale: 0, opacity: 0 }}
+          transition={{ duration: 0.3, ease: "backOut" }}
+        >
+          <div className={styles.popupContent}>
+            <div className={styles.popupIcon}>{selectedSlice.item.icon}</div>
+            <div className={styles.popupText}>
+              <h3>{selectedSlice.item.name}</h3>
+              <p className={styles.popupRarity} style={{ color: getRarityColor(selectedSlice.item.rarity) }}>
+                {selectedSlice.item.rarity.replace('_', ' ').toUpperCase()}
+              </p>
+            </div>
+          </div>
+        </motion.div>
       )}
       
       <div className={styles.wheelInfo}>

@@ -37,6 +37,61 @@
     p {
       font-size: 1.2rem;
       margin: 0;
+
+      .conditionalIndicator {
+        color: #FF9800;
+        font-weight: bold;
+        margin-left: 10px;
+        animation: conditionalPulse 2s ease-in-out infinite alternate;
+      }
+    }
+
+    .autoSpinControls {
+      margin-top: 20px;
+      text-align: center;
+
+      .autoSpinButton {
+        background: linear-gradient(135deg, #E91E63 0%, #C2185B 100%);
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 25px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(233, 30, 99, 0.3);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+
+        &:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 6px 20px rgba(233, 30, 99, 0.5);
+          background: linear-gradient(135deg, #C2185B 0%, #AD1457 100%);
+        }
+
+        &.active {
+          background: linear-gradient(135deg, #FF5722 0%, #D84315 100%);
+          animation: autoSpinPulse 2s ease-in-out infinite alternate;
+
+          &:hover {
+            background: linear-gradient(135deg, #D84315 0%, #BF360C 100%);
+          }
+        }
+
+        &:active {
+          transform: translateY(0);
+        }
+      }
+
+      .autoSpinInfo {
+        margin-top: 10px;
+        color: #FFD700;
+        font-weight: bold;
+        font-size: 1rem;
+        animation: autoSpinGlow 2s ease-in-out infinite alternate;
+        text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+      }
     }
   }
 
@@ -296,6 +351,39 @@
 @keyframes spin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
+}
+
+@keyframes autoSpinPulse {
+  0% {
+    box-shadow: 0 4px 15px rgba(255, 87, 34, 0.3);
+    transform: scale(1);
+  }
+  100% {
+    box-shadow: 0 6px 25px rgba(255, 87, 34, 0.6);
+    transform: scale(1.05);
+  }
+}
+
+@keyframes autoSpinGlow {
+  0% {
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+    opacity: 0.8;
+  }
+  100% {
+    text-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+    opacity: 1;
+  }
+}
+
+@keyframes conditionalPulse {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
 }
 
 // Responsive design

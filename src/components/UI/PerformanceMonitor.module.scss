@@ -1,0 +1,455 @@
+// Performance Monitor Styles for One Piece Spinverse
+
+.performanceOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  backdrop-filter: blur(4px);
+  padding: 20px;
+}
+
+.performanceModal {
+  background: linear-gradient(135deg, var(--op-navy) 0%, var(--op-dark) 100%);
+  border: 2px solid var(--op-gold);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 1000px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+
+.performanceHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 2px solid var(--op-gold);
+  background: linear-gradient(135deg, var(--op-gold) 0%, var(--op-treasure) 100%);
+  
+  h2 {
+    margin: 0;
+    color: var(--op-dark);
+    font-family: 'Pirata One', cursive;
+    font-size: 1.8em;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+  }
+}
+
+.headerControls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.recordButton {
+  background: rgba(0, 0, 0, 0.1);
+  border: 2px solid var(--op-dark);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 1.2em;
+  cursor: pointer;
+  transition: all 0.2s;
+  
+  &:hover {
+    background: rgba(0, 0, 0, 0.2);
+  }
+  
+  &.recording {
+    background: #F44336;
+    border-color: #D32F2F;
+    animation: recordingPulse 1s ease-in-out infinite;
+  }
+}
+
+@keyframes recordingPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.closeButton {
+  background: none;
+  border: none;
+  font-size: 1.5em;
+  color: var(--op-dark);
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+  
+  &:hover {
+    background: rgba(0, 0, 0, 0.1);
+  }
+}
+
+.performanceContent {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+  color: var(--op-light);
+}
+
+.metricsSection {
+  margin-bottom: 32px;
+  
+  h3 {
+    color: var(--op-gold);
+    font-family: 'Pirata One', cursive;
+    font-size: 1.4em;
+    margin: 0 0 16px 0;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+  }
+}
+
+.metricsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.metricCard {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  border-radius: 8px;
+  padding: 16px;
+  text-align: center;
+  transition: all 0.2s;
+  
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--op-gold);
+    transform: translateY(-2px);
+  }
+}
+
+.metricValue {
+  font-size: 2em;
+  font-weight: bold;
+  margin-bottom: 4px;
+  font-family: 'Cinzel', serif;
+}
+
+.metricLabel {
+  font-size: 0.9em;
+  color: var(--op-gold);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.metricTarget {
+  font-size: 0.75em;
+  color: rgba(255, 255, 255, 0.6);
+  font-style: italic;
+}
+
+.operationsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.operationCard {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(251, 191, 36, 0.2);
+  border-radius: 6px;
+  padding: 12px;
+  transition: all 0.2s;
+  
+  &:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(251, 191, 36, 0.4);
+  }
+}
+
+.operationName {
+  font-size: 0.9em;
+  color: var(--op-gold);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.operationValue {
+  font-size: 1.3em;
+  font-weight: bold;
+  color: var(--op-light);
+  margin-bottom: 2px;
+}
+
+.operationSamples {
+  font-size: 0.75em;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 4px;
+}
+
+.operationStatus {
+  font-size: 0.8em;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 3px;
+  display: inline-block;
+  
+  &:contains('Good') {
+    background: rgba(76, 175, 80, 0.2);
+    color: #4CAF50;
+  }
+  
+  &:contains('Slow') {
+    background: rgba(255, 152, 0, 0.2);
+    color: #FF9800;
+  }
+  
+  &:contains('Poor') {
+    background: rgba(244, 67, 54, 0.2);
+    color: #F44336;
+  }
+}
+
+.errorSummary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.errorItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: rgba(244, 67, 54, 0.1);
+  border: 1px solid rgba(244, 67, 54, 0.3);
+  border-radius: 4px;
+}
+
+.errorType {
+  color: var(--op-light);
+  font-weight: 500;
+}
+
+.errorCount {
+  background: #F44336;
+  color: white;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.8em;
+  font-weight: bold;
+}
+
+.historyChart {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(251, 191, 36, 0.2);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.chartContainer {
+  display: flex;
+  align-items: end;
+  height: 100px;
+  gap: 2px;
+  margin-bottom: 8px;
+}
+
+.chartBar {
+  flex: 1;
+  min-width: 3px;
+  border-radius: 2px 2px 0 0;
+  transition: all 0.2s;
+  cursor: pointer;
+  
+  &:hover {
+    opacity: 0.8;
+    transform: scaleY(1.1);
+  }
+}
+
+.chartLabels {
+  text-align: center;
+  font-size: 0.8em;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.controlsSection {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.controlButton {
+  background: linear-gradient(135deg, var(--op-gold) 0%, var(--op-treasure) 100%);
+  color: var(--op-dark);
+  border: none;
+  border-radius: 6px;
+  padding: 10px 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 0.9em;
+  
+  &:hover {
+    background: linear-gradient(135deg, var(--op-treasure) 0%, #d97706 100%);
+    transform: translateY(-1px);
+  }
+  
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+.tipsSection {
+  h3 {
+    margin-bottom: 12px;
+  }
+}
+
+.tipsList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tip {
+  background: rgba(33, 150, 243, 0.1);
+  border: 1px solid rgba(33, 150, 243, 0.3);
+  border-left: 4px solid #2196F3;
+  border-radius: 4px;
+  padding: 10px 12px;
+  font-size: 0.9em;
+  line-height: 1.4;
+  
+  &:first-child {
+    background: rgba(244, 67, 54, 0.1);
+    border-color: rgba(244, 67, 54, 0.3);
+    border-left-color: #F44336;
+  }
+  
+  &:nth-child(2) {
+    background: rgba(255, 152, 0, 0.1);
+    border-color: rgba(255, 152, 0, 0.3);
+    border-left-color: #FF9800;
+  }
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .performanceModal {
+    margin: 10px;
+    max-height: 95vh;
+  }
+  
+  .performanceHeader {
+    padding: 16px;
+    
+    h2 {
+      font-size: 1.4em;
+    }
+  }
+  
+  .performanceContent {
+    padding: 16px;
+  }
+  
+  .metricsGrid {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+  }
+  
+  .operationsGrid {
+    grid-template-columns: 1fr;
+  }
+  
+  .controlsSection {
+    justify-content: center;
+  }
+  
+  .controlButton {
+    flex: 1;
+    min-width: 120px;
+  }
+}
+
+@media (max-width: 480px) {
+  .performanceModal {
+    margin: 5px;
+    border-radius: 8px;
+  }
+  
+  .metricsGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+  
+  .metricValue {
+    font-size: 1.5em;
+  }
+  
+  .chartContainer {
+    height: 60px;
+  }
+}
+
+// Accessibility
+@media (prefers-reduced-motion: reduce) {
+  .metricCard,
+  .operationCard,
+  .controlButton,
+  .chartBar {
+    transition: none !important;
+  }
+  
+  .metricCard:hover,
+  .controlButton:hover {
+    transform: none !important;
+  }
+  
+  .recordingPulse {
+    animation: none !important;
+  }
+}
+
+// High contrast mode
+@media (prefers-contrast: high) {
+  .performanceModal {
+    background: #000000;
+    border-color: #ffffff;
+  }
+  
+  .performanceHeader {
+    background: #ffffff;
+    color: #000000;
+  }
+  
+  .metricCard,
+  .operationCard {
+    background: #333333;
+    border-color: #ffffff;
+    color: #ffffff;
+  }
+  
+  .controlButton {
+    background: #ffffff;
+    color: #000000;
+  }
+  
+  .tip {
+    background: #333333;
+    border-color: #ffffff;
+    color: #ffffff;
+  }
+}
+
+// Print styles
+@media print {
+  .performanceOverlay {
+    display: none !important;
+  }
+}

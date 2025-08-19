@@ -124,6 +124,100 @@ export class CanvasOptimizer {
 }
 
 /**
+ * Graceful degradation for low-performance devices
+ */
+export class GracefulDegradation {
+  private static performanceLevel: 'high' | 'medium' | 'low' = 'high';
+  private static frameDropCount = 0;
+
+  /**
+   * Detect device performance level
+   */
+  static detectPerformanceLevel(): 'high' | 'medium' | 'low' {
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+    
+    // Check for WebGL support
+    if (!gl) {
+      this.performanceLevel = 'low';
+      return 'low';
+    }
+
+    // Check device memory (if available)
+    const deviceMemory = (navigator as any).deviceMemory;
+    if (deviceMemory && deviceMemory < 4) {
+      this.performanceLevel = 'medium';
+      return 'medium';
+    }
+
+    // Check hardware concurrency
+    if (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4) {
+      this.performanceLevel = 'medium';
+      return 'medium';
+    }
+
+    return 'high';
+  }
+
+  /**
+   * Adjust effects based on performance level
+   */
+  static getOptimizedEffectSettings(): {
+    particleCount: number;
+    animationDuration: number;
+    enableGlow: boolean;
+    enableLightning: boolean;
+    maxSimultaneousEffects: number;
+  } {
+    const settings = {
+      high: {
+        particleCount: 30,
+        animationDuration: 2000,
+        enableGlow: true,
+        enableLightning: true,
+        maxSimultaneousEffects: 5
+      },
+      medium: {
+        particleCount: 15,
+        animationDuration: 1500,
+        enableGlow: true,
+        enableLightning: false,
+        maxSimultaneousEffects: 3
+      },
+      low: {
+        particleCount: 5,
+        animationDuration: 1000,
+        enableGlow: false,
+        enableLightning: false,
+        maxSimultaneousEffects: 1
+      }
+    };
+
+    return settings[this.performanceLevel];
+  }
+
+  /**
+   * Monitor frame drops and adjust performance level
+   */
+  static monitorFrameRate(frameTime: number): void {
+    if (frameTime > 20) { // Dropped below 50fps
+      this.frameDropCount++;
+      
+      if (this.frameDropCount > 10 && this.performanceLevel === 'high') {
+        this.performanceLevel = 'medium';
+        console.warn('Performance degraded to medium level due to frame drops');
+      } else if (this.frameDropCount > 20 && this.performanceLevel === 'medium') {
+        this.performanceLevel = 'low';
+        console.warn('Performance degraded to low level due to frame drops');
+      }
+    } else {
+      // Reset frame drop count on good performance
+      this.frameDropCount = Math.max(0, this.frameDropCount - 1);
+    }
+  }
+}
+
+/**
  * Performance monitoring utilities
  */
 export class PerformanceMonitor {
@@ -249,6 +343,8 @@ export class AnimationOptimizer {
   private static animationFrameId: number | null = null;
   private static pendingAnimations = new Set<() => void>();
   private static isAnimating = false;
+  private static frameTimeHistory: number[] = [];
+  private static performanceLevel: 'high' | 'medium' | 'low' = 'high';
 
   /**
    * Batch animations to run in a single frame
@@ -266,22 +362,22 @@ export class AnimationOptimizer {
 
   private static executeBatchedAnimations(): void {
     const startTime = performance.now();
-    const maxFrameTime = 16.67; // 60fps budget
+    const maxFrameTime = this.getFrameBudget();
     
-    for (const animation of this.pendingAnimations) {
-      if (performance.now() - startTime > maxFrameTime * 0.8) {
-        // If we're approaching frame budget, defer remaining animations
-        break;
+    this.pendingAnimations.forEach(animation => {
+      if (performance.now() - startTime <= maxFrameTime * 0.8) {
+        try {
+          animation();
+          this.pendingAnimations.delete(animation);
+        } catch (error) {
+          console.error('Animation error:', error);
+          this.pendingAnimations.delete(animation);
+        }
       }
-      
-      try {
-        animation();
-        this.pendingAnimations.delete(animation);
-      } catch (error) {
-        console.error('Animation error:', error);
-        this.pendingAnimations.delete(animation);
-      }
-    }
+    });
+
+    const frameTime = performance.now() - startTime;
+    this.recordFrameTime(frameTime);
 
     if (this.pendingAnimations.size > 0) {
       // Continue with remaining animations in next frame
@@ -292,6 +388,49 @@ export class AnimationOptimizer {
       this.isAnimating = false;
       this.animationFrameId = null;
     }
+  }
+
+  /**
+   * Record frame time and adjust performance level
+   */
+  private static recordFrameTime(frameTime: number): void {
+    this.frameTimeHistory.push(frameTime);
+    if (this.frameTimeHistory.length > 60) { // Keep last 60 frames
+      this.frameTimeHistory.shift();
+    }
+
+    // Adjust performance level based on frame times
+    const avgFrameTime = this.frameTimeHistory.reduce((sum, time) => sum + time, 0) / this.frameTimeHistory.length;
+    
+    if (avgFrameTime > 20 && this.performanceLevel === 'high') {
+      this.performanceLevel = 'medium';
+      console.warn('Animation performance degraded to medium level');
+    } else if (avgFrameTime > 33 && this.performanceLevel === 'medium') {
+      this.performanceLevel = 'low';
+      console.warn('Animation performance degraded to low level');
+    } else if (avgFrameTime < 16 && this.performanceLevel !== 'high') {
+      this.performanceLevel = 'high';
+      console.info('Animation performance improved to high level');
+    }
+  }
+
+  /**
+   * Get frame budget based on performance level
+   */
+  private static getFrameBudget(): number {
+    switch (this.performanceLevel) {
+      case 'high': return 16.67; // 60fps
+      case 'medium': return 33.33; // 30fps
+      case 'low': return 50; // 20fps
+      default: return 16.67;
+    }
+  }
+
+  /**
+   * Get current performance level
+   */
+  static getPerformanceLevel(): 'high' | 'medium' | 'low' {
+    return this.performanceLevel;
   }
 
   /**
@@ -324,8 +463,24 @@ export class AnimationOptimizer {
         const remaining = (t - 0.7) / 0.3;
         return 0.5 + 0.5 * (1 - Math.pow(1 - remaining, 4)); // Dramatic slowdown
       }
-    }
+    },
+    // Performance-optimized easing for low-end devices
+    linearOptimized: (t: number) => t,
+    easeOutQuad: (t: number) => 1 - (1 - t) * (1 - t),
+    easeInOutQuad: (t: number) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2
   };
+
+  /**
+   * Get optimized easing function based on performance level
+   */
+  static getOptimizedEasing(preferredEasing: keyof typeof AnimationOptimizer.easing): (t: number) => number {
+    if (this.performanceLevel === 'low') {
+      return this.easing.linearOptimized;
+    } else if (this.performanceLevel === 'medium') {
+      return this.easing.easeOutQuad;
+    }
+    return this.easing[preferredEasing];
+  }
 }
 
 /**
@@ -620,3 +775,81 @@ export const optimizedWheelOperations = {
     ctx.restore();
   }, (ctx, text, x, y, angle, fontSize) => `${text}-${x}-${y}-${angle}-${fontSize}`)
 };
+/**
+ * 
+Performance monitoring with One Piece specific metrics
+ */
+export class OnePiecePerformanceMonitor extends PerformanceMonitor {
+  private static wheelSpinTimes: number[] = [];
+  private static characterGenerationTimes: number[] = [];
+  private static battleCalculationTimes: number[] = [];
+
+  /**
+   * Monitor wheel spinning performance
+   */
+  static monitorWheelSpin(duration: number): void {
+    this.wheelSpinTimes.push(duration);
+    if (this.wheelSpinTimes.length > 50) {
+      this.wheelSpinTimes.shift();
+    }
+
+    if (duration > 100) { // Wheel spins should complete within 100ms
+      console.warn(`Wheel spin took ${duration.toFixed(2)}ms, exceeding acceptable limit`);
+    }
+  }
+
+  /**
+   * Monitor character generation performance
+   */
+  static monitorCharacterGeneration(duration: number): void {
+    this.characterGenerationTimes.push(duration);
+    if (this.characterGenerationTimes.length > 20) {
+      this.characterGenerationTimes.shift();
+    }
+
+    if (duration > 500) { // Character generation should complete within 500ms
+      console.warn(`Character generation took ${duration.toFixed(2)}ms, exceeding acceptable limit`);
+    }
+  }
+
+  /**
+   * Monitor battle calculation performance
+   */
+  static monitorBattleCalculation(duration: number): void {
+    this.battleCalculationTimes.push(duration);
+    if (this.battleCalculationTimes.length > 30) {
+      this.battleCalculationTimes.shift();
+    }
+
+    if (duration > 200) { // Battle calculations should complete within 200ms
+      console.warn(`Battle calculation took ${duration.toFixed(2)}ms, exceeding acceptable limit`);
+    }
+  }
+
+  /**
+   * Get One Piece specific performance report
+   */
+  static getOnePiecePerformanceReport(): {
+    wheelSpins: { average: number; samples: number };
+    characterGeneration: { average: number; samples: number };
+    battleCalculations: { average: number; samples: number };
+  } {
+    const avgWheelSpin = this.wheelSpinTimes.length > 0 
+      ? this.wheelSpinTimes.reduce((sum, time) => sum + time, 0) / this.wheelSpinTimes.length 
+      : 0;
+
+    const avgCharacterGen = this.characterGenerationTimes.length > 0
+      ? this.characterGenerationTimes.reduce((sum, time) => sum + time, 0) / this.characterGenerationTimes.length
+      : 0;
+
+    const avgBattleCalc = this.battleCalculationTimes.length > 0
+      ? this.battleCalculationTimes.reduce((sum, time) => sum + time, 0) / this.battleCalculationTimes.length
+      : 0;
+
+    return {
+      wheelSpins: { average: avgWheelSpin, samples: this.wheelSpinTimes.length },
+      characterGeneration: { average: avgCharacterGen, samples: this.characterGenerationTimes.length },
+      battleCalculations: { average: avgBattleCalc, samples: this.battleCalculationTimes.length }
+    };
+  }
+}

@@ -4,7 +4,7 @@ import { BattleResult } from '../../types/battle';
 import { loadCharacterCollection } from '../../utils/characterStorage';
 import { comparePowerLevels, BattleAnalysis, getPowerLevelCategory } from '../../utils/powerCalculation';
 import WheelComponent from '../Wheel/WheelComponent';
-import { WheelItem, WheelCategory } from '../../types/core';
+import { WheelItem, WheelCategory, RarityTier } from '../../types/core';
 import styles from './BattleSystem.module.scss';
 
 interface BattleSystemProps {
@@ -63,7 +63,7 @@ const BattleSystem: React.FC<BattleSystemProps> = ({ onBattleComplete }) => {
       {
         id: `winner-${analysis.stronger.id}`,
         name: `${analysis.stronger.name} Wins!`,
-        rarity: winProbability > 0.9 ? 'common' : winProbability > 0.8 ? 'uncommon' : winProbability > 0.7 ? 'rare' : 'very_rare',
+        rarity: winProbability > 0.9 ? RarityTier.COMMON : winProbability > 0.8 ? RarityTier.UNCOMMON : winProbability > 0.7 ? RarityTier.RARE : RarityTier.VERY_RARE,
         probability: winProbability * 100,
         icon: '👑',
         color: '#FFD700',
@@ -74,7 +74,7 @@ const BattleSystem: React.FC<BattleSystemProps> = ({ onBattleComplete }) => {
       {
         id: `loser-${analysis.weaker.id}`,
         name: `${analysis.weaker.name} Wins!`,
-        rarity: loseProbability > 0.4 ? 'rare' : loseProbability > 0.2 ? 'very_rare' : loseProbability > 0.1 ? 'epic' : 'legendary',
+        rarity: loseProbability > 0.4 ? RarityTier.RARE : loseProbability > 0.2 ? RarityTier.VERY_RARE : loseProbability > 0.1 ? RarityTier.EPIC : RarityTier.LEGENDARY,
         probability: loseProbability * 100,
         icon: '⚔️',
         color: '#FF6B6B',

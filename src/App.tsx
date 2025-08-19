@@ -2,20 +2,49 @@ import React, { useState, useEffect } from 'react';
 import { LuckModifierProvider } from './contexts/LuckModifierContext';
 import BattleSystemExample from './examples/battleSystemExample';
 import VisualEffectsExample from './examples/visualEffectsExample';
+import CharacterGenerator from './components/Character/CharacterGenerator';
 import HelpModal, { useHelpSystem, Tooltip } from './components/UI/HelpSystem';
+import PerformanceMonitorComponent from './components/UI/PerformanceMonitor';
+import ErrorBoundary from './components/UI/ErrorBoundary';
+import AccessibilityEnhancements, { announceToScreenReader } from './components/UI/AccessibilityEnhancements';
 import { setupGlobalErrorHandling, PerformanceError, ErrorLogger } from './utils/errorHandling';
-import { PerformanceMonitor } from './utils/performanceOptimization';
+import { PerformanceMonitor, AnimationOptimizer } from './utils/performanceOptimization';
 import './styles/globals.scss';
 
-function App() {
-  const [currentView, setCurrentView] = useState<'home' | 'battle' | 'effects'>('effects');
+const AppContent: React.FC = () => {
+  const [currentView, setCurrentView] = useState<'home' | 'generator' | 'battle' | 'effects'>('home');
   const { isHelpOpen, helpSection, openHelp, closeHelp } = useHelpSystem();
   const [showPerformanceReport, setShowPerformanceReport] = useState(false);
+  const [showPerformanceMonitor, setShowPerformanceMonitor] = useState(false);
 
-  // Setup global error handling on mount
+  // Setup global error handling and performance monitoring on mount
   useEffect(() => {
     setupGlobalErrorHandling();
+    
+    // Initialize performance monitoring
+    console.info('One Piece Spinverse initialized with performance monitoring');
+    
+    // Announce app initialization to screen readers
+    setTimeout(() => {
+      announceToScreenReader('One Piece Spinverse Character Generator loaded successfully. Use tab to navigate through the interface.', 'polite');
+    }, 1000);
+    
+    // Cleanup on unmount
+    return () => {
+      AnimationOptimizer.cancelAnimations();
+    };
   }, []);
+
+  // Announce view changes to screen readers
+  useEffect(() => {
+    const viewNames = {
+      home: 'Home page',
+      generator: 'Character Generator',
+      battle: 'Battle System',
+      effects: 'Visual Effects showcase'
+    };
+    announceToScreenReader(`Switched to ${viewNames[currentView]}`, 'polite');
+  }, [currentView]);
 
   // Performance monitoring
   const getPerformanceReport = () => {
@@ -32,7 +61,7 @@ function App() {
   return (
     <LuckModifierProvider>
       <div className="App">
-        <header className="app-header">
+        <header className="app-header" id="navigation">
           <h1 className="pirate-font">
             <Tooltip term="One Piece">
               One Piece: Spinverse Character Generator
@@ -56,6 +85,20 @@ function App() {
               Home
             </button>
             <button 
+              onClick={() => setCurrentView('generator')}
+              style={{
+                padding: '10px 20px',
+                backgroundColor: currentView === 'generator' ? '#FFD700' : '#666',
+                color: currentView === 'generator' ? '#000' : '#fff',
+                border: 'none',
+                borderRadius: '5px',
+                cursor: 'pointer',
+                fontWeight: '600'
+              }}
+            >
+              🎯 Create Character
+            </button>
+            <button 
               onClick={() => setCurrentView('battle')}
               style={{
                 padding: '10px 20px',
@@ -67,7 +110,7 @@ function App() {
                 fontWeight: '600'
               }}
             >
-              Battle System
+              ⚔️ Battle System
             </button>
             <button 
               onClick={() => setCurrentView('effects')}
@@ -81,7 +124,7 @@ function App() {
                 fontWeight: '600'
               }}
             >
-              Visual Effects
+              ✨ Visual Effects
             </button>
             <button 
               onClick={() => openHelp('overview')}
@@ -94,6 +137,8 @@ function App() {
                 cursor: 'pointer',
                 fontWeight: '600'
               }}
+              id="help"
+              aria-label="Open help documentation"
             >
               📖 Help
             </button>
@@ -111,6 +156,21 @@ function App() {
               }}
             >
               ⚡ Performance
+            </button>
+            <button 
+              onClick={() => setShowPerformanceMonitor(true)}
+              style={{
+                padding: '10px 20px',
+                backgroundColor: '#9C27B0',
+                color: '#fff',
+                border: 'none',
+                borderRadius: '5px',
+                cursor: 'pointer',
+                fontWeight: '600',
+                fontSize: '0.9em'
+              }}
+            >
+              📊 Monitor
             </button>
           </nav>
 
@@ -156,21 +216,15 @@ function App() {
           )}
         </header>
         
-        <main>
+        <main id="main-content">
           {currentView === 'home' ? (
-            <div className="coming-soon" style={{ padding: '40px 20px', textAlign: 'center', maxWidth: '800px', margin: '0 auto' }}>
+            <div className="welcome-page" style={{ padding: '40px 20px', textAlign: 'center', maxWidth: '800px', margin: '0 auto' }}>
               <h2 style={{ color: '#FFD700', marginBottom: '20px' }}>Welcome to the Grand Line!</h2>
               <p style={{ fontSize: '1.1em', marginBottom: '15px' }}>
-                Character generation system coming soon...
+                Create your unique <Tooltip term="One Piece">One Piece</Tooltip> character through spinning wheels!
               </p>
               <p style={{ marginBottom: '15px' }}>
-                <Tooltip term="Luck">Luck modifier</Tooltip> system is now available!
-              </p>
-              <p style={{ marginBottom: '15px' }}>
-                <strong>New:</strong> <Tooltip term="Battle">Battle System</Tooltip> is now implemented! Click "Battle System" above to test it.
-              </p>
-              <p style={{ marginBottom: '20px' }}>
-                <strong>Latest:</strong> One Piece Visual Effects are now live! Click "Visual Effects" to see the showcase.
+                Experience the thrill of the <Tooltip term="Rarity">7-tier rarity system</Tooltip> and discover legendary powers!
               </p>
               
               <div style={{ 
@@ -180,20 +234,53 @@ function App() {
                 padding: '20px', 
                 marginTop: '30px' 
               }}>
-                <h3 style={{ color: '#FFD700', marginBottom: '15px' }}>🎯 Features Implemented</h3>
+                <h3 style={{ color: '#FFD700', marginBottom: '15px' }}>🎯 Features Available</h3>
                 <ul style={{ textAlign: 'left', maxWidth: '500px', margin: '0 auto' }}>
-                  <li>✅ 7-tier <Tooltip term="Rarity">rarity system</Tooltip> with authentic One Piece scaling</li>
+                  <li>✅ Complete character generation with 13+ wheel categories</li>
                   <li>✅ <Tooltip term="Devil Fruit">Devil Fruit</Tooltip>, <Tooltip term="Haki">Haki</Tooltip>, and race-based power calculations</li>
                   <li>✅ Smooth 60fps wheel animations with performance optimization</li>
-                  <li>✅ Comprehensive error handling and validation</li>
-                  <li>✅ One Piece themed loading states and visual effects</li>
-                  <li>✅ Interactive help system with term tooltips</li>
+                  <li>✅ <Tooltip term="Luck">Luck modifier</Tooltip> system (Normal, Blessed, Lucky, Divine)</li>
+                  <li>✅ One Piece themed visual effects and sound</li>
                   <li>✅ Battle system with lore-accurate power scaling</li>
+                  <li>✅ Character sheet export and collection management</li>
                   <li>✅ Mobile-responsive design with touch optimization</li>
                 </ul>
               </div>
 
               <div style={{ marginTop: '30px' }}>
+                <button 
+                  onClick={() => setCurrentView('generator')}
+                  style={{
+                    padding: '15px 30px',
+                    background: 'linear-gradient(135deg, #E91E63 0%, #C2185B 100%)',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '8px',
+                    fontSize: '1.1em',
+                    fontWeight: '600',
+                    cursor: 'pointer',
+                    marginRight: '15px',
+                    boxShadow: '0 4px 15px rgba(233, 30, 99, 0.3)'
+                  }}
+                >
+                  🎯 Start Creating Character
+                </button>
+                <button 
+                  onClick={() => setCurrentView('battle')}
+                  style={{
+                    padding: '15px 30px',
+                    background: 'linear-gradient(135deg, #FF5722 0%, #D84315 100%)',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '8px',
+                    fontSize: '1.1em',
+                    fontWeight: '600',
+                    cursor: 'pointer',
+                    marginRight: '15px'
+                  }}
+                >
+                  ⚔️ Battle System
+                </button>
                 <button 
                   onClick={() => openHelp('overview')}
                   style={{
@@ -204,29 +291,15 @@ function App() {
                     borderRadius: '8px',
                     fontSize: '1.1em',
                     fontWeight: '600',
-                    cursor: 'pointer',
-                    marginRight: '15px'
+                    cursor: 'pointer'
                   }}
                 >
                   📖 Learn How to Play
                 </button>
-                <button 
-                  onClick={() => setCurrentView('effects')}
-                  style={{
-                    padding: '15px 30px',
-                    background: 'linear-gradient(135deg, #FF9800 0%, #F57C00 100%)',
-                    color: 'white',
-                    border: 'none',
-                    borderRadius: '8px',
-                    fontSize: '1.1em',
-                    fontWeight: '600',
-                    cursor: 'pointer'
-                  }}
-                >
-                  ✨ See Visual Effects
-                </button>
               </div>
             </div>
+          ) : currentView === 'generator' ? (
+            <CharacterGenerator />
           ) : currentView === 'battle' ? (
             <BattleSystemExample />
           ) : (
@@ -239,8 +312,23 @@ function App() {
           onClose={closeHelp} 
           section={helpSection} 
         />
+
+        <PerformanceMonitorComponent
+          isVisible={showPerformanceMonitor}
+          onClose={() => setShowPerformanceMonitor(false)}
+        />
       </div>
     </LuckModifierProvider>
+  );
+};
+
+function App() {
+  return (
+    <ErrorBoundary>
+      <AccessibilityEnhancements>
+        <AppContent />
+      </AccessibilityEnhancements>
+    </ErrorBoundary>
   );
 }
 

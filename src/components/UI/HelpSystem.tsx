@@ -12,7 +12,7 @@ export interface TooltipProps {
 export interface HelpModalProps {
   isOpen: boolean;
   onClose: () => void;
-  section?: 'overview' | 'rarity' | 'mechanics' | 'terms' | 'tips';
+  section?: 'overview' | 'rarity' | 'mechanics' | 'terms' | 'tips' | 'troubleshooting';
 }
 
 // One Piece terms database
@@ -185,6 +185,45 @@ const onePieceTerms: Record<string, { definition: string; category: string; exam
   'Fish-Man Island': {
     definition: 'An underwater island located beneath the Red Line, home to Fish-Men and Merfolk.',
     category: 'Locations'
+  },
+  'Rarity': {
+    definition: 'The likelihood of obtaining specific abilities or traits, ranging from Common (35%) to Mythic (2%).',
+    category: 'Game Mechanics',
+    examples: ['Common abilities are easy to get', 'Mythic abilities are extremely rare', 'Higher rarity = more powerful']
+  },
+  'Luck': {
+    definition: 'A modifier that increases your chances of getting rare outcomes when spinning wheels.',
+    category: 'Game Mechanics',
+    examples: ['Normal (1x)', 'Blessed (1.5x)', 'Lucky (2x)', 'Divine Favor (3x)']
+  },
+  'Battle': {
+    definition: 'A system that compares two characters\' power levels to determine who would win in a fight.',
+    category: 'Game Mechanics'
+  },
+  'One Piece': {
+    definition: 'The legendary treasure left by the Pirate King Gol D. Roger, and the manga/anime series this game is based on.',
+    category: 'Lore'
+  },
+  'Stat Tier': {
+    definition: 'A 7-level progression system for character abilities, from Tier 1 (weakest) to Tier 7 (godlike).',
+    category: 'Game Mechanics',
+    examples: ['Tier 1: Useless/Weakling', 'Tier 4: Exceptional/Strong', 'Tier 7: Omnipresent/One-Shot God']
+  },
+  'Power Level': {
+    definition: 'A calculated value representing a character\'s overall combat strength based on all their attributes.',
+    category: 'Game Mechanics'
+  },
+  'Conditional Wheel': {
+    definition: 'Wheels that only appear based on previous results, like Devil Fruit type wheels or weapon grade wheels.',
+    category: 'Game Mechanics'
+  },
+  'Character Sheet': {
+    definition: 'A complete profile of your generated character showing all their attributes, stats, and abilities.',
+    category: 'Game Mechanics'
+  },
+  'Export/Import': {
+    definition: 'Save your character sheets as files or load previously saved characters back into the game.',
+    category: 'Game Mechanics'
   }
 };
 
@@ -299,7 +338,7 @@ const Tooltip: React.FC<TooltipProps> = ({
 };
 
 const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, section = 'overview' }) => {
-  const [activeSection, setActiveSection] = useState(section);
+  const [activeSection, setActiveSection] = useState<'overview' | 'rarity' | 'mechanics' | 'terms' | 'tips' | 'troubleshooting'>(section);
 
   const sections = {
     overview: {
@@ -477,62 +516,167 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, section = 'overv
           <div className={styles.troubleshootingItem}>
             <strong>Problem:</strong> Wheel spinning is laggy or choppy
             <br />
-            <strong>Solution:</strong> The app automatically adjusts effects based on your device performance. Try closing other browser tabs or applications.
+            <strong>Solution:</strong> The app automatically adjusts effects based on your device performance. Try closing other browser tabs or applications. Check the Performance indicator in the top navigation.
           </div>
           
           <div className={styles.troubleshootingItem}>
             <strong>Problem:</strong> Animations are too slow or fast
             <br />
-            <strong>Solution:</strong> This is automatically optimized for 60fps. If issues persist, try refreshing the page.
+            <strong>Solution:</strong> This is automatically optimized for 60fps. The system adapts to your device - high-end devices get full effects, low-end devices get simplified animations.
+          </div>
+
+          <div className={styles.troubleshootingItem}>
+            <strong>Problem:</strong> Visual effects not showing
+            <br />
+            <strong>Solution:</strong> Effects are automatically reduced on low-performance devices. Try the "Visual Effects" demo to see what your device supports.
+          </div>
+
+          <div className={styles.troubleshootingItem}>
+            <strong>Problem:</strong> High memory usage
+            <br />
+            <strong>Solution:</strong> The app monitors memory usage and clears caches automatically. If issues persist, refresh the page to reset memory usage.
           </div>
 
           <h4>Character Generation Issues</h4>
           <div className={styles.troubleshootingItem}>
             <strong>Problem:</strong> Character sheet won't generate
             <br />
-            <strong>Solution:</strong> Ensure all required wheels have been spun. Check the browser console for any error messages.
+            <strong>Solution:</strong> Ensure all required wheels have been spun. Check the browser console (F12) for error messages. The system has automatic error recovery.
           </div>
           
           <div className={styles.troubleshootingItem}>
             <strong>Problem:</strong> Conditional wheels not appearing
             <br />
-            <strong>Solution:</strong> Some wheels only appear based on previous results (e.g., Devil Fruit type wheel only appears if you have a fruit).
+            <strong>Solution:</strong> Some wheels only appear based on previous results (e.g., Devil Fruit type wheel only appears if you have a fruit). This is intentional game design.
+          </div>
+
+          <div className={styles.troubleshootingItem}>
+            <strong>Problem:</strong> Luck modifiers not working
+            <br />
+            <strong>Solution:</strong> Luck modifiers affect probability, not guarantee outcomes. Higher luck increases chances but doesn't guarantee rare results.
+          </div>
+
+          <div className={styles.troubleshootingItem}>
+            <strong>Problem:</strong> Character seems overpowered/underpowered
+            <br />
+            <strong>Solution:</strong> This is normal! The rarity system creates diverse power levels. Use the Battle System to compare characters fairly.
           </div>
 
           <h4>Battle System Issues</h4>
           <div className={styles.troubleshootingItem}>
             <strong>Problem:</strong> Battle calculations seem incorrect
             <br />
-            <strong>Solution:</strong> Power calculations are complex and consider all character attributes. Higher stat tiers and rare abilities have exponential effects.
+            <strong>Solution:</strong> Power calculations consider all attributes with complex scaling. Stat tiers have exponential effects, and rare abilities provide major bonuses.
+          </div>
+
+          <div className={styles.troubleshootingItem}>
+            <strong>Problem:</strong> Weaker character won the battle
+            <br />
+            <strong>Solution:</strong> Battles use probability based on power levels. A weaker character can still win, just like in One Piece! Check the battle log for details.
+          </div>
+
+          <div className={styles.troubleshootingItem}>
+            <strong>Problem:</strong> Battle results are inconsistent
+            <br />
+            <strong>Solution:</strong> Each battle is a new probability calculation. The same characters can have different outcomes, adding excitement and realism.
           </div>
 
           <h4>Data & Storage Issues</h4>
           <div className={styles.troubleshootingItem}>
             <strong>Problem:</strong> Characters not saving
             <br />
-            <strong>Solution:</strong> The app uses browser localStorage. Ensure you're not in incognito mode and have sufficient storage space.
+            <strong>Solution:</strong> The app uses browser localStorage. Ensure you're not in incognito mode, have sufficient storage space, and localStorage is enabled.
           </div>
           
           <div className={styles.troubleshootingItem}>
             <strong>Problem:</strong> Import/Export not working
             <br />
-            <strong>Solution:</strong> Ensure the file is a valid JSON character sheet. Check that the file wasn't corrupted during download.
+            <strong>Solution:</strong> Ensure the file is a valid JSON character sheet. Check file permissions and that the file wasn't corrupted during download.
+          </div>
+
+          <div className={styles.troubleshootingItem}>
+            <strong>Problem:</strong> Lost character data
+            <br />
+            <strong>Solution:</strong> Character data is stored locally in your browser. Clearing browser data or using incognito mode will lose characters. Always export important characters.
+          </div>
+
+          <h4>One Piece Lore Issues</h4>
+          <div className={styles.troubleshootingItem}>
+            <strong>Problem:</strong> Character combinations seem impossible
+            <br />
+            <strong>Solution:</strong> The system includes lore validation with warnings. Some combinations are rare but possible in the One Piece world's vast universe.
+          </div>
+
+          <div className={styles.troubleshootingItem}>
+            <strong>Problem:</strong> Bounty doesn't match character power
+            <br />
+            <strong>Solution:</strong> Bounties reflect threat level, not just power. The system considers all factors including allegiance, abilities, and lore accuracy.
+          </div>
+
+          <div className={styles.troubleshootingItem}>
+            <strong>Problem:</strong> Race/Devil Fruit combinations seem wrong
+            <br />
+            <strong>Solution:</strong> The system follows One Piece lore but allows rare combinations. Check the character validation warnings for lore feedback.
           </div>
 
           <h4>Browser Compatibility</h4>
           <div className={styles.troubleshootingItem}>
             <strong>Recommended Browsers:</strong> Chrome 90+, Firefox 88+, Safari 14+, Edge 90+
             <br />
-            <strong>Required Features:</strong> Canvas API, localStorage, ES6 support
+            <strong>Required Features:</strong> Canvas API, localStorage, ES6 support, WebGL (for advanced effects)
+          </div>
+
+          <div className={styles.troubleshootingItem}>
+            <strong>Mobile Support:</strong> Optimized for touch devices with responsive design
+            <br />
+            <strong>Note:</strong> Some advanced visual effects may be reduced on mobile for better performance
+          </div>
+
+          <h4>Accessibility Features</h4>
+          <div className={styles.troubleshootingItem}>
+            <strong>Keyboard Navigation:</strong> All interactive elements support keyboard navigation
+            <br />
+            <strong>Screen Readers:</strong> ARIA labels and semantic HTML for screen reader compatibility
+          </div>
+
+          <div className={styles.troubleshootingItem}>
+            <strong>Reduced Motion:</strong> Respects prefers-reduced-motion settings
+            <br />
+            <strong>High Contrast:</strong> Supports high contrast mode for better visibility
+          </div>
+
+          <h4>Advanced Troubleshooting</h4>
+          <div className={styles.troubleshootingItem}>
+            <strong>Console Errors:</strong> Open browser console (F12) to see detailed error messages
+            <br />
+            <strong>Performance Monitoring:</strong> Use the Performance button to see real-time performance metrics
+          </div>
+
+          <div className={styles.troubleshootingItem}>
+            <strong>Error Recovery:</strong> The system automatically attempts to recover from errors
+            <br />
+            <strong>Fallback Systems:</strong> Graceful degradation ensures core functionality works on all devices
           </div>
 
           <h4>Getting Help</h4>
           <p>If you continue experiencing issues:</p>
           <ul>
-            <li>Check the browser console (F12) for error messages</li>
-            <li>Try refreshing the page or clearing browser cache</li>
-            <li>Ensure JavaScript is enabled</li>
-            <li>Try a different browser or device</li>
+            <li>Check the browser console (F12) for detailed error messages</li>
+            <li>Try refreshing the page or clearing browser cache (Ctrl+F5)</li>
+            <li>Ensure JavaScript is enabled and not blocked</li>
+            <li>Try a different browser or device to isolate the issue</li>
+            <li>Check if your browser supports all required features</li>
+            <li>Disable browser extensions that might interfere</li>
+            <li>Ensure you have sufficient system resources (RAM, CPU)</li>
+          </ul>
+
+          <h4>Performance Tips</h4>
+          <ul>
+            <li>Close unnecessary browser tabs to free up memory</li>
+            <li>Use the latest version of your browser</li>
+            <li>Enable hardware acceleration in browser settings</li>
+            <li>On mobile, close other apps to free up resources</li>
+            <li>The app automatically optimizes for your device performance</li>
           </ul>
         </div>
       )

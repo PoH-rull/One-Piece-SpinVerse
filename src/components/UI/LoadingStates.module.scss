@@ -452,6 +452,152 @@
   }
 }
 
+// Performance notice
+.performanceNotice {
+  margin-top: 10px;
+  padding: 5px 10px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  
+  small {
+    color: var(--op-gold);
+    font-size: 0.75em;
+    font-style: italic;
+  }
+  
+  .small & {
+    margin-top: 5px;
+    padding: 3px 6px;
+    
+    small {
+      font-size: 0.7em;
+    }
+  }
+  
+  .large & {
+    margin-top: 15px;
+    padding: 8px 15px;
+    
+    small {
+      font-size: 0.8em;
+    }
+  }
+}
+
+// Enhanced particle effects for high-performance devices
+.advancedParticles {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.advancedParticle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--op-gold);
+  box-shadow: 0 0 6px currentColor;
+  animation: particleFloat 3s ease-in-out infinite;
+  
+  &:nth-child(2n) {
+    background: var(--op-red);
+    animation-delay: -1s;
+  }
+  
+  &:nth-child(3n) {
+    background: var(--op-ocean);
+    animation-delay: -2s;
+  }
+  
+  &:nth-child(4n) {
+    background: var(--op-treasure);
+    animation-delay: -0.5s;
+  }
+}
+
+@keyframes particleFloat {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translateY(-20px) scale(1.2);
+    opacity: 1;
+  }
+}
+
+// Enhanced glow effects
+.glowEffect {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 120%;
+  height: 120%;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.2) 0%, transparent 70%);
+  border-radius: 50%;
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.1);
+    opacity: 0.8;
+  }
+}
+
+// Lightning effect for legendary outcomes
+.lightningEffect {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 2px;
+    height: 100%;
+    background: linear-gradient(to bottom, transparent 0%, var(--op-gold) 20%, transparent 40%, var(--op-gold) 60%, transparent 80%, var(--op-gold) 100%);
+    transform: translateX(-50%) rotate(15deg);
+    animation: lightning 0.5s ease-in-out infinite alternate;
+    box-shadow: 0 0 10px var(--op-gold);
+  }
+  
+  &::after {
+    transform: translateX(-50%) rotate(-15deg);
+    animation-delay: 0.25s;
+  }
+}
+
+@keyframes lightning {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) rotate(15deg) scaleY(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) rotate(15deg) scaleY(1.2);
+  }
+}
+
 // High contrast mode
 @media (prefers-contrast: high) {
   .loadingContent {
@@ -469,5 +615,21 @@
   
   .progressFill {
     background: #ffffff;
+  }
+  
+  .performanceNotice {
+    background: #333333;
+    border-color: #ffffff;
+    
+    small {
+      color: #ffffff;
+    }
+  }
+}
+
+// Print styles (hide loading overlays when printing)
+@media print {
+  .loadingOverlay {
+    display: none !important;
   }
 }
